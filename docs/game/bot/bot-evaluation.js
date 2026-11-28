@@ -52,7 +52,8 @@ function boardValue(state, side, context, parts) {
     const { definition, timer } = card;
     const abilities = cardAbilities(card);
     const endTurn = abilities.endTurn?.steps.every(({ action, target }) =>
-      !['spawn', 'advance-growth', 'boost'].includes(action) && !(action === 'damage' && target?.scope === 'neighbors'));
+      !['spawn', 'advance-growth', 'boost'].includes(action) &&
+      !((action === 'damage' && target?.scope === 'neighbors') || (action === 'armor' && target?.scope === 'source')));
     const orderValue = !passed && card.orderCharges === undefined
       ? (ready.has(card.id) ? W.readyOrder : activeOrder(unit) ? W.coolingOrder : 0) : 0;
     if (parts) parts.orders += orderValue;

@@ -225,12 +225,16 @@ function incomingHit(context) {
   return Math.max(0, ...options);
 }
 
+function armorPointValue(threat) {
+  return threat > 0 ? W.armorPerPoint : W.armorWithoutThreat;
+}
+
 function protectionValue(context, card, parts) {
   const armor = card.armor ?? 0;
   const shield = statusCount(card, 'shield');
   if ((!armor && !shield) || context.match.players[opponent(context.side)].passed) return 0;
   const threat = (context.incomingHit ??= incomingHit(context));
-  const armorValue = armor * (threat > 0 ? W.armorPerPoint : W.armorWithoutThreat);
+  const armorValue = armor * armorPointValue(threat);
   const shieldValue = shield * (threat > 0 ? Math.min(W.shieldMaxHit, threat, (card.power ?? 0) + armor) : W.shieldWithoutThreat);
   if (parts) {
     parts.armor += armorValue;
@@ -390,6 +394,11 @@ function endTurnValue(context, card, ability, row, turns) {
         return sum + (unit.side === side ? 1 : -1) * (emergence ?? -lost);
       }, 0);
       value += hit * .65;
+    } else if (step.action === 'armor' && step.target?.scope === 'source' && context.attacks) {
+      const room = Math.max(0, (step.max ?? Infinity) - (card.armor ?? 0));
+      const gain = Math.min(room, valueOf(match, job, step.amount, { card }) * turns);
+      const threat = (context.incomingHit ??= incomingHit(context));
+      value += gain * armorPointValue(threat);
     } else if (step.action === 'boost' && step.target?.scope === 'source') {
       const amount = step.amount;
       const growth = amount?.count?.scope === 'enemy' && amount.count.infected

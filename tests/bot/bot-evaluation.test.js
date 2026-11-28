@@ -18,6 +18,35 @@ import { applyAction, canEndTurn, canPass, confirmMulligan, createMatch } from '
 
 import { member, pass, plain, position, standard } from '../helpers/bot-strategy.js';
 
+test('the bot values Unbreakables at their net strength with capped Armor growth', () => {
+  const match = position(3);
+  const card = standard('unbreakable', findCardDefinition('unbreakable'));
+  match.players.bot.hand = [card, plain('spare', 3)];
+  match.players.human.hand = [standard('salvo', findCardDefinition('orbital-salvo')), plain('spare-enemy', 3)];
+  const context = futureContext(match, 'bot');
+  const growth = delayedCardValue(context, card, 'surface', true);
+  assert.ok(growth > 0);
+  const viewCard = createBotView(match).cards.find(({ id }) => id === card.id);
+  assert.equal(viewCard.swing, 4 + growth);
+
+  const capped = { ...card, armor: 3 };
+  const control = { ...capped, definition: { ...card.definition, endTurn: undefined } };
+  assert.equal(delayedCardValue(context, capped, 'surface'), delayedCardValue(context, control, 'surface'));
+
+  match.players.bot.deck = [card];
+  const gates = standard('gates', findCardDefinition('forgotten-gates'));
+  assert.equal(effectSwing(match, 'bot', gates), 7);
+});
+
+test('Retribution Battery targets the position that deals the most damage', () => {
+  const match = position(3);
+  match.players.bot.board.orbit = [standard('battery', findCardDefinition('retribution-battery'))];
+  match.players.human.board.orbit = [plain('single', 10)];
+  match.players.human.board.surface = ['left', 'center', 'right'].map((id) => plain(id, 6));
+  const ordered = applyAction(match, 'bot', { type: 'order', cardId: 'battery' });
+  assert.deepEqual(pickBotTarget(ordered), { type: 'target', cardId: 'center' });
+});
+
 test('the position evaluation counts the Fence payout only while coins can fit', () => {
   const fence = CAPTAIN_CARDS.find(({ id }) => id === 'stolen-goods-fence');
   const control = { ...fence, id: 'plain-fence', counter: undefined };
