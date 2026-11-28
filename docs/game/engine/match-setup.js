@@ -55,6 +55,7 @@ function createPlayer(side, definitions, random, factionId, leader, charges) {
     turns: 0,
     coins: 0,
     marksPlaced: 0,
+    ordersUsed: 0,
     usedAbility: false,
     roundActed: false,
     extraSwaps: 0,

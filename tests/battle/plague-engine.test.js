@@ -36,7 +36,8 @@ test('categories cover the existing Growth pool and identify the Void neutrals',
   assert.deepEqual(categories.undefined.filter((card) => !card.scenario).map(({ id }) => id).sort(),
     ['genome-keeper', 'infected-carcass']);
   assert.deepEqual(FACTIONS.protectorate.pool.filter((card) => card.categories).map(({ id, categories }) => [id, categories]),
-    [['imperial-golem', ['Голем']], ['aggressor', ['Тяжёлый корабль']],
+    [['virgil-arden', ['Командор']], ['punisher', ['Тяжёлый корабль']], ['spearhead', ['Лёгкий корабль']],
+      ['imperial-golem', ['Голем']], ['aggressor', ['Тяжёлый корабль']],
       ['aurelian', ['Тяжёлый корабль']], ['tiberius', ['Тяжёлый корабль']],
       ['emperors-hand', ['Тяжёлый корабль']], ['brander', ['Лёгкий корабль']],
       ['gonets', ['Лёгкий корабль']], ['assault-tank', ['Бронетехника']]]);

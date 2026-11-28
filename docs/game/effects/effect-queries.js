@@ -1,4 +1,4 @@
-import { availableRows, captureDestination, cardType, cleansableStatuses, findInPiles, findUnit, isUnit, neighbors, opponent, placementSide, statusCount, units } from '../engine/board.js';
+import { availableRows, captureDestination, cardType, cleansableStatuses, findInPiles, findUnit, isUnit, neighbors, opponent, orderOnCooldown, placementSide, restorableOrder, statusCount, units } from '../engine/board.js';
 import { CARD_DEFINITIONS } from '../cards/card-registry.js';
 import { ROWS } from '../shared/card-metadata.js';
 import { creationCandidates as selectCreationCandidates, matchesPileFilter } from '../shared/card-filters.js';
@@ -48,7 +48,11 @@ export function targets(match, job, query, choosing = false) {
   let candidates;
   switch (query.scope) {
     case 'source': candidates = [reference(match, job)].filter(Boolean); break;
-    case 'ref-set': candidates = (job.refs?.[query.ref] ?? []).map((id) => findUnit(match, id)).filter(Boolean); break;
+    case 'ref-set': {
+      const ids = query.refs ? query.refs.map((ref) => job.refs?.[ref]) : job.refs?.[query.ref] ?? [];
+      candidates = ids.map((id) => findUnit(match, id)).filter(Boolean);
+      break;
+    }
     case 'ref': candidates = [reference(match, job, query.ref)].filter(Boolean); break;
     case 'neighbors':
       candidates = neighbors(match, origin).filter(({ position }) => !query.direction ||
@@ -70,6 +74,8 @@ export function targets(match, job, query, choosing = false) {
     (!query.token || unit.card.definition.token) &&
     (!query.category || unit.card.definition.categories?.includes(query.category)) &&
     (!query.anyCategory || query.anyCategory.some((category) => unit.card.definition.categories?.includes(category))) &&
+    (query.orderState !== 'spent' || restorableOrder(unit, match.players[unit.side].turns)) &&
+    (query.orderState !== 'cooling' || orderOnCooldown(unit, match.players[unit.side].turns)) &&
     (!query.capture || captureDestination(match, job.side, unit)) &&
     !excluded.includes(unit.card.id) && (unit.card.power ?? 0) <= maxPower &&
     (query.infected === undefined || Boolean(statusCount(unit.card, 'infection')) === query.infected) &&

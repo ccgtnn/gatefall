@@ -186,7 +186,60 @@ const shipPlay = (row, effect, shipClasses = [heavyShip]) => ({ friendly: true, 
 const randomHit = (target, amount) => ({ ...action('damage', target, amount), mode: 'random' });
 const aggressorFire = ability([randomHit(enemies, 1)]);
 
+const spentAllyOrder = { ...allies, orderState: 'spent', exclude: 'source' };
+const coolingRowOrders = { ...allyRow, orderState: 'cooling' };
+const punisherTargets = ['firstTarget', 'secondTarget', 'thirdTarget'];
+const punisherMarks = [
+  ...punisherTargets.map((ref, index) => ({
+    action: 'choose-unit', ref, target: { ...unmarkedEnemy, excludeRefs: punisherTargets.slice(0, index) },
+    kind: 'salvo-mark', prompt: 'Отметь вражеский отряд Целью.',
+  })),
+  mark({ scope: 'ref-set', refs: punisherTargets }),
+];
+
 const protectorateExtras = [
+  {
+    id: 'virgil-arden', name: 'Вергилий Арден', provision: 14, power: 6,
+    type: 'unit', rarity: 'gold', faction: 'protectorate',
+    text: 'Только Поверхность. Рвение. Приказ (1 заряд): восстанови потраченный или перезаряжающийся Приказ другого своего отряда. Верни все его заряды и сделай Приказ готовым.',
+    art: 'virgil-arden.webp', requiredRow: 'surface', categories: ['Командор'], zeal: true,
+    order: {
+      charges: 1,
+      ...ability([action('restore-order', chosen('ally'))],
+        [choice('ally', spentAllyOrder, 'Выбери свой отряд для восстановления Приказа.', { kind: 'restore-order' })]),
+    },
+    keywords: ['Командор', 'Рвение', 'Приказ', 'Заряды', 'Перезарядка'],
+  },
+  {
+    id: 'punisher', name: 'Карающий', provision: 10, power: 5,
+    type: 'unit', rarity: 'epic', faction: 'protectorate',
+    text: 'Только Орбита. Рвение. При розыгрыше: отметь Целью до 3 выбранных вражеских отрядов. Приказ: нанеси 2 урона каждой Цели. Перезарядка: 5 ходов.',
+    art: 'punisher.webp', ...ship, requiredRow: 'orbit', zeal: true,
+    deploy: ability(punisherMarks),
+    order: { cooldown: 5, ...ability([action('damage', markedEnemy, 2)]), when: { targets: markedEnemy } },
+    keywords: ['Орбита', 'Тяжёлый корабль', 'Рвение', 'Цель', 'Приказ', 'Урон', 'Перезарядка'],
+  },
+  {
+    id: 'battle-standard', name: 'Боевой штандарт', provision: 7,
+    type: 'artifact', rarity: 'epic', faction: 'protectorate',
+    text: 'Приказ (5 зарядов): сократи на 1 ход текущую перезарядку Приказов всех своих отрядов в этом ряду.',
+    art: 'battle-standard.webp',
+    order: {
+      charges: 5,
+      ...ability([action('reduce-order-cooldown', coolingRowOrders, 1)]),
+      when: { targets: coolingRowOrders },
+    },
+    keywords: ['Приказ', 'Заряды', 'Перезарядка'],
+  },
+  {
+    id: 'spearhead', name: 'Наконечник', provision: 7, power: 4,
+    type: 'unit', rarity: 'epic', faction: 'protectorate',
+    text: 'Только Поверхность. Когда ты применяешь седьмой Приказ отряда или артефакта за матч, призови Наконечник из своей колоды на Поверхность.',
+    art: 'spearhead.webp', requiredRow: 'surface', shipClass: lightShip, categories: [lightShip],
+    pileEvents: { order: { friendly: true, pile: 'deck', ordersUsed: 7,
+      ability: ability([{ action: 'summon-from-deck', row: 'surface' }]) } },
+    keywords: ['Лёгкий корабль', 'Приказ', 'Призыв'],
+  },
   {
     id: 'overseer', name: 'Надзиратель', provision: 6, power: 5,
     type: 'unit', rarity: 'epic', faction: 'protectorate',

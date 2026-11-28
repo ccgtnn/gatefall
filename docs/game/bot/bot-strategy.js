@@ -144,7 +144,8 @@ function choices(state, all = false) {
   if (priority) {
     const ranked = options.map((id) => ({ id, score: priority(findUnit(state, id), side) }))
       .sort((a, b) => b.score - a.score);
-    const eligible = kind === 'lock' ? ranked.filter(({ score }) => score === ranked[0].score) : ranked;
+    const eligible = ['lock', 'restore-order', 'salvo-mark'].includes(kind)
+      ? ranked.filter(({ score }) => score === ranked[0].score) : ranked;
     return eligible.slice(0, all ? Infinity : 3)
       .map(({ id }) => ({ type: 'target', cardId: id }));
   }

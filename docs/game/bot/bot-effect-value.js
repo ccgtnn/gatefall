@@ -1,8 +1,9 @@
 import { cardPotential } from './bot-evaluation.js';
 import { EVAL_WEIGHTS as W } from './bot-weights.js';
 import { handCount } from './bot-hand.js';
-import { availableRows, cleansableStatuses, HAND_LIMIT, infectionDamage, isUnit, neighbors, opponent, placementSide, restoreCard, ROW_LIMIT, statusCount, units } from '../engine/board.js';
+import { availableRows, cleansableStatuses, HAND_LIMIT, infectionDamage, isUnit, neighbors, opponent, placementSide, restorableOrder, restoreCard, ROW_LIMIT, statusCount, units } from '../engine/board.js';
 import { availableFees, canGrantZeal, orderAbility } from '../effects/effects.js';
+import { ordersUntilDeckSummon } from '../engine/match-rounds.js';
 import { ROWS } from '../shared/card-metadata.js';
 import { canStart, eligiblePileCards, pileCandidates, playPiles, playTiming, reference, rowArmor, rowSide, targets, valueOf } from '../effects/effect-queries.js';
 import { armorBreakSwing, consumeBonus, coinValue, delayedCardValue, futureContext, leaderChargeValue, leaderUses, remainingTurns } from './bot-future-value.js';
@@ -49,6 +50,12 @@ export function lethalDamage(card, amount) {
 }
 
 export function pendingUnitPriority(match, { kind, side, job }) {
+  if (kind === 'restore-order') return (unit) => restoredOrderValue(match, unit);
+  if (kind === 'salvo-mark') {
+    return (unit) => damagePoints(unit.card, 2) + .2 * unit.card.power +
+      Number(lethalDamage(unit.card, 2) && !deathwishDefinitions(unit.card).length) +
+      .25 * Math.max(0, lockPriority(match, side, unit));
+  }
   if (kind === 'weather-deathwish') {
     return (unit) => stormDeathwishValue(match, unit, 2);
   }
@@ -194,7 +201,40 @@ export function lockPriority(match, actor, { card, row, side }) {
   return side === actor ? -value : value;
 }
 
+function restoredOrderValue(match, unit) {
+  const { card, side } = unit;
+  const order = restorableOrder(unit, match.players[side].turns);
+  if (!order) return 0;
+  const ability = orderAbility(order);
+  const job = { side, ability, sourceId: card.id };
+  const gain = order.charges === undefined ? 1 : order.charges - card.orderCharges;
+  const base = .1 * (card.definition.provision ?? 0);
+  if (!canStart(match, job)) return base * .2;
+  const context = { match, job, card, player: match.players[side] };
+  const swing = ability.steps.reduce((value, step) => {
+    if (step.action === 'damage') return value + damageSwing(context, step);
+    if (step.action === 'status' && step.status === 'lock') {
+      const pick = ability.select?.find(({ ref }) => ref === step.target.ref);
+      const options = targets(match, job, pick?.targets ?? step.target, Boolean(pick));
+      return value + Math.max(0, ...options.map((target) => lockPriority(match, side, target)));
+    }
+    if (step.action === 'status' && step.status === 'target') return value + markSwing(context, step);
+    if (step.action === 'spawn') return value + step.card.power * step.amount;
+    const amount = typeof step.amount === 'number' ? step.amount : 0;
+    if (step.action === 'boost') return value + amount;
+    if (step.action === 'armor') return value + amount * .3;
+    return value;
+  }, 0);
+  return (Math.max(0, swing) + base) * Math.max(1, Math.min(gain, remainingTurns(match, side)));
+}
+
 export function deckPlayTrigger(player, card, remaining = player.hand, includeDeck = true) {
+  const ordersLeft = ordersUntilDeckSummon(player, card);
+  if (ordersLeft > 0 && ordersLeft <= 4) {
+    return player.board.surface.length < ROW_LIMIT &&
+      [...Object.values(player.board).flat(), ...remaining, ...(includeDeck ? player.deck : [])]
+        .some((entry) => cardAbilities(entry).order && entry.orderCharges !== 0 && !entry.definition.stratagem);
+  }
   const rule = cardAbilities(card).pileEvents?.play;
   return rule?.pile === 'deck' && rule.firstLegendary && !player.playedLegendary &&
     [...remaining, ...(includeDeck ? player.deck : [])].some(({ definition }) => definition.rarity === 'gold');
@@ -549,6 +589,8 @@ function scatterSwing({ match, job, player }, step) {
 
 function markSwing({ match, job }, step) {
   const candidates = units(match, opponent(job.side)).filter(({ card }) => isUnit(card) && !statusCount(card, 'target'));
+  if (step.target.refs) return Math.min(step.target.refs.length,
+    candidates.filter(({ card }) => !statusCount(card, 'immune')).length) * 1.3;
   return step.target.rowRef ? Math.max(...ROWS.map((row) => candidates.filter((unit) => unit.row === row).length)) * 1.3
     : Number(candidates.length > 0) * 1.3;
 }

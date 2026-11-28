@@ -10,7 +10,7 @@ function shape(keys, children = {}) {
 
 const abilityKeys = 'requiresResult sourceRow survivesSource';
 const abilityChildren = { select: 'choice', steps: 'step', when: 'abilityCondition' };
-const watchedEvents = 'play death first-infection target-marked appearance discard';
+const watchedEvents = 'play order death first-infection target-marked appearance discard';
 const events = (keys, child) => Object.freeze(Object.fromEntries(
   keys.split(' ').map((key) => [key, child]),
 ));
@@ -50,9 +50,9 @@ export const EFFECT_SCHEMA = Object.freeze({
     card: 'card', replacement: 'card', order: 'replacementOrder', counter: 'counter', tiers: 'dataMap',
   }),
   target: shape(`
-    scope of ref row rowRef direction exclude excludeRefs type rarity deathwish unitOrOrder
+    scope of ref refs row rowRef direction exclude excludeRefs type rarity deathwish unitOrOrder
     cleansable token category anyCategory capture infected marked definitionId armorAtLeast
-    powerAtLeast strongest weakest
+    powerAtLeast strongest weakest orderState
   `, { powerAtMost: 'value' }),
   pileFilter: shape('anyType rarity category definitionId faction provision maxProvision provisionException maxPower'),
   value: shape(`
@@ -65,7 +65,7 @@ export const EFFECT_SCHEMA = Object.freeze({
   fieldEvents: events(watchedEvents, 'fieldEvent'),
   pileEvents: events(watchedEvents, 'pileEvent'),
   fieldEvent: shape('category enemy friendly infected shipClasses', { ability: 'ability' }),
-  pileEvent: shape('enemy firstLegendary friendly pile', { ability: 'ability' }),
+  pileEvent: shape('enemy firstLegendary friendly ordersUsed pile', { ability: 'ability' }),
   growth: shape('base label'),
   rowPower: shape('amount key', { requires: 'rowPowerRequirement' }),
   rowPowerRequirement: shape('field values'),
