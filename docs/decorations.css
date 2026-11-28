@@ -177,17 +177,7 @@
     padding: 0;
     background: #171e25 url('./art/battlefield-metal.webp') center / 100% 100% no-repeat;
   }
-  :where([data-battlefield-choice="new-year"]) .match-board {
-    --row-label-width: 9.7%;
-    --row-overlay: linear-gradient(#09142050, #09142050);
-    grid-template: ". . . ." 8.9% "left center hand right" minmax(0, 1fr) ". . . ." 7.4% /
-      5.25% minmax(0, 1fr) 22.7% 7.1%;
-    column-gap: .45%;
-    row-gap: 0;
-    padding: 0;
-    background: #101c2c url('./art/battlefield-new-year.webp') center / 100% 100% no-repeat;
-  }
-  :where([data-battlefield-choice="metal"], [data-battlefield-choice="new-year"]) .field-center .board-row {
+  :where([data-battlefield-choice="metal"]) .field-center .board-row {
     --label-end: var(--row-label-width, 9.5%);
     grid-template-columns: var(--label-end) minmax(0, 1fr);
     --lane-line: transparent;
@@ -196,13 +186,13 @@
       var(--row-overlay, transparent);
     box-shadow: none;
   }
-  :where([data-battlefield-choice="metal"], [data-battlefield-choice="new-year"]) :is(.field-rail, .battle-hand) {
+  :where([data-battlefield-choice="metal"]) :is(.field-rail, .battle-hand) {
     border-color: transparent;
     background: #0c141e40;
     box-shadow: none;
   }
 
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .match-board {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .match-board {
     --row-label-width: 9.5%;
     /* The hand window starts below and ends above the center lanes. */
     grid-template:
@@ -219,45 +209,45 @@
   :where([data-battlefield-choice="heart-of-growth"]) .match-board {
     --battlefield-art: url('./art/battlefield-heart-of-growth.webp');
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center {
     grid-template-rows: minmax(0, 580fr) minmax(0, 578fr);
     row-gap: 2.85%;
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="bot"] {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="bot"] {
     grid-template-rows: minmax(0, 275fr) minmax(0, 272fr);
     row-gap: 5.69%;
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="human"] {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="human"] {
     grid-template-rows: minmax(0, 271fr) minmax(0, 272fr);
     row-gap: 6.06%;
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="human"]::before {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="human"]::before {
     content: none;
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .board-row {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .board-row {
     grid-template-columns: var(--row-label-width) minmax(0, 1fr);
     --lane-line: transparent;
     background: transparent;
     box-shadow: none;
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) :is(.field-rail, .battle-hand) {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) :is(.field-rail, .battle-hand) {
     border-color: transparent;
     background: transparent;
     box-shadow: none;
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-right {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-right {
     padding: 0.35rem;
     border: 1px solid rgb(154 210 236 / 0.38);
     border-radius: 0.5rem;
     background: rgb(8 14 28 / 0.62);
     backdrop-filter: blur(4px);
   }
-  :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-left {
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-left {
     justify-items: center;
     padding-inline: 28% 0;
   }
   @supports not (backdrop-filter: blur(4px)) {
-    :where([data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-right {
+    :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-right {
       background: rgb(8 14 28 / 0.72);
     }
   }
