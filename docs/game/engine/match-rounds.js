@@ -100,9 +100,19 @@ function beginRound(match) {
   }
 }
 
-// A card that summons itself from the deck on the first legendary (Helper Robot) is worth more in the deck:
-// the bot sends it back first while a legendary is still ahead.
+export function ordersUntilDeckSummon(player, card) {
+  const rule = card.definition.pileEvents?.order;
+  return rule?.pile === 'deck' && rule.ordersUsed !== undefined
+    ? rule.ordersUsed - (player.ordersUsed ?? 0) : Infinity;
+}
+
+// Prefer returning free summons in the mulligan while their trigger is still ahead.
 function waitsInDeck(player, card) {
+  const ordersLeft = ordersUntilDeckSummon(player, card);
+  if (ordersLeft > 0 && ordersLeft <= 4) {
+    return [...player.hand, ...player.deck, ...Object.values(player.board).flat()]
+      .some(({ definition }) => !definition.stratagem && Boolean(definition.order));
+  }
   const rule = card.definition.pileEvents?.play;
   return Boolean(rule?.pile === 'deck' && rule.firstLegendary && !player.playedLegendary &&
     [...player.hand, ...player.deck].some(({ definition }) => definition.rarity === 'gold'));

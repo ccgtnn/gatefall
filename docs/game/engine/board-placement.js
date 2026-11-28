@@ -8,10 +8,24 @@ export const COIN_LIMIT = 9;
 export const opponent = (side) => side === 'human' ? 'bot' : 'human';
 
 export const cardType = ({ definition }) => definition.type ?? 'unit';
-export const activeOrder = ({ card, row }) => {
+function orderInRow({ card, row }) {
   const { order } = cardAbilities(card);
-  return order && card.orderCharges !== 0 && (!order.sourceRow || order.sourceRow === row) ? order : undefined;
-};
+  return order && (!order.sourceRow || order.sourceRow === row) ? order : undefined;
+}
+
+export const activeOrder = (unit) => unit.card.orderCharges !== 0 ? orderInRow(unit) : undefined;
+
+export function orderOnCooldown(unit, turns) {
+  const { card } = unit;
+  return activeOrder(unit)?.cooldown > 0 && card.orderActivated && card.readyAt > turns;
+}
+
+export function restorableOrder(unit, turns) {
+  const order = orderInRow(unit);
+  const { card } = unit;
+  return order && (card.orderCharges < order.charges ||
+    (card.orderActivated && card.readyAt > turns)) ? order : undefined;
+}
 export const isUnit = (card) => cardType(card) === 'unit';
 export const basePower = (card) => card.basePower ?? card.definition.power;
 export const placementSide = (side, card) => card.definition.enemySide ? opponent(side) : side;
@@ -47,6 +61,7 @@ export function spendResilience(card) {
 }
 
 function setOrderReadiness(player, card) {
+  delete card.orderActivated;
   card.readyAt = player.turns + Number(!(card.definition.stratagem && card.definition.zeal));
 }
 

@@ -5,7 +5,7 @@ export const isLocked = (card) => Boolean(card?.statuses?.lock);
 export const cardAbilities = (card) => !card || isLocked(card) ? noAbilities : card.definition;
 
 function watches(match, event, played, firstLegendary) {
-  if (!['play', 'death', 'first-infection', 'target-marked', 'appearance', 'discard'].includes(event.type)) return [];
+  if (!['play', 'order', 'death', 'first-infection', 'target-marked', 'appearance', 'discard'].includes(event.type)) return [];
   const jobs = [];
   for (const side of sides) {
     const player = match.players[side];
@@ -35,7 +35,8 @@ function watches(match, event, played, firstLegendary) {
       for (const card of player[pile]) {
         const rule = cardAbilities(card).pileEvents?.[event.type];
         if (rule && (!rule.enemy || event.side !== side) && (!rule.friendly || event.side === side) &&
-            (!rule.pile || rule.pile === pile) && (!rule.firstLegendary || firstLegendary)) {
+            (!rule.pile || rule.pile === pile) && (!rule.firstLegendary || firstLegendary) &&
+            (rule.ordersUsed === undefined || event.ordersUsed === rule.ordersUsed)) {
           jobs.push({ ability: rule.ability, side, sourceId: card.id, sourceDefinitionId: card.definition.id,
             piles: rule.pile ? [rule.pile] : ['hand', 'deck'], requiredSource: true, cardAbility: true });
         }

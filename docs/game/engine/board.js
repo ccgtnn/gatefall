@@ -2,7 +2,7 @@ export {
   COIN_LIMIT, HAND_LIMIT, ROW_LIMIT, activeOrder, announcePlay, appearanceJobs, availableRows,
   basePower, capture, captureDestination, cardType, changeCoins, createCard, discardCard, findInPiles,
   findUnit, isUnit, neighbors, opponent, placeCards, placementSide, playDestination, recordCardPlay,
-  restoreCard, spawnCards, spendResilience, takeCards, transformUnit, units,
+  orderOnCooldown, restorableOrder, restoreCard, spawnCards, spendResilience, takeCards, transformUnit, units,
 } from './board-placement.js';
 export {
   boost, changeBasePower, consume, damage, damageOverflow, heal, refreshPlacedPower, refreshRowPower,

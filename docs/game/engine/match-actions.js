@@ -7,6 +7,7 @@
 
 import { announcePlay, cardType, placementSide, placeCards, playDestination } from './board.js';
 import { availableFees, availableOrders, canUseLeader, enqueueCardEffect, orderAbility, playTiming } from '../effects/effects.js';
+import { emit } from './events.js';
 import { canEndTurn, canPass, canPlayCard, markPassed, progress } from './match-rounds.js';
 
 function resumeEffect(match, side, action, random, copy) {
@@ -103,11 +104,14 @@ export function applyAction(match, side, action, { random = Math.random, copy = 
     delete card.orderPlayedTurn;
     card.readyAt = current.turns + (order.cooldown ?? 0) + 1;
     if (card.orderCharges !== undefined) card.orderCharges -= 1;
+    card.orderActivated = true;
     if (order.oncePerTurn || card.orderCharges !== undefined) card.orderUsedTurn = current.turns;
-    next.log.push({ type: 'order', side, name: card.definition.name, cardId: card.id, readyAt: card.readyAt,
+    if (cardType(card) === 'unit' || cardType(card) === 'artifact') current.ordersUsed = (current.ordersUsed ?? 0) + 1;
+    const reactions = emit(next, { type: 'order', side, name: card.definition.name, cardId: card.id, readyAt: card.readyAt,
       ...(card.orderCharges !== undefined && { orderCharges: card.orderCharges }),
-      ...(card.orderUsedTurn !== undefined && { orderUsedTurn: card.orderUsedTurn }) });
-    next.effects.push({ ability: orderAbility(order), side, sourceId: card.id, requiredSource: true, cardAbility: true });
+      ...(card.orderUsedTurn !== undefined && { orderUsedTurn: card.orderUsedTurn }),
+      ordersUsed: current.ordersUsed });
+    next.effects.push({ ability: orderAbility(order), side, sourceId: card.id, requiredSource: true, cardAbility: true }, ...reactions);
   }
 
   progress(next, random);

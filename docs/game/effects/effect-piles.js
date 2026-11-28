@@ -69,10 +69,10 @@ function playFromPile(match, job, step, random) {
 
 function summonFromDeck(match, job, step, random) {
   const source = reference(match, job);
-  if (step.row === 'random') {
+  if (source?.pile === 'deck' || step.row === 'random') {
     if (source?.pile !== 'deck') return;
     const player = match.players[job.side];
-    const rows = availableRows(player, source.card);
+    const rows = availableRows(player, source.card).filter((row) => step.row === 'random' || row === step.row);
     if (!rows.length) return;
     const row = rows.length === 1 ? rows[0] : rows[Math.floor(random() * rows.length)];
     placeSummonedCard(match, job.side, row, player.board[row].length, source.card);

@@ -1,7 +1,7 @@
 import { deathwishJobs, emit, inheritableDeathwishes, isLocked } from '../engine/events.js';
 import {
   activeOrder, applyStatus, boost, capture, changeBasePower, changeCoins, cleanse, consume, damage, damageOverflow,
-  findInPiles, findUnit, heal, isUnit, opponent, removeUnit, ROW_LIMIT, setRowEffect, spawnCards, statusCount,
+  findInPiles, findUnit, heal, isUnit, opponent, removeUnit, restorableOrder, ROW_LIMIT, setRowEffect, spawnCards, statusCount,
   tickInfection, transformUnit, units, weaken,
 } from '../engine/board.js';
 import { ROWS } from '../shared/card-metadata.js';
@@ -38,10 +38,10 @@ export function tickTimer(match, { card, side }) {
   return card.timer === 0;
 }
 
-function reduceOrderCooldown(match, unit, amount) {
+function reduceOrderCooldown(match, unit, amount, shortenUsedOrder = false) {
   const { card, side } = unit;
   const { turns } = match.players[side];
-  if (!activeOrder(unit) || card.readyAt <= turns || card.orderUsedTurn === turns) return;
+  if (!activeOrder(unit) || card.readyAt <= turns || (!shortenUsedOrder && card.orderUsedTurn === turns)) return;
   card.readyAt = Math.max(match.players[side].turns, card.readyAt - amount);
   match.log.push({ type: 'order-ready', side, cardId: card.id, name: card.definition.name, readyAt: card.readyAt,
     cooldown: card.readyAt - match.players[side].turns });
@@ -298,8 +298,22 @@ export const effectOperations = Object.freeze({
   'grant-zeal': eachTarget((match, _job, _step, target) => {
     if (canGrantZeal(target, match.players[target.side].turns)) reduceOrderCooldown(match, target, Infinity);
   }),
+  'restore-order': eachTarget((match, _job, _step, target) => {
+    const { card, side } = target;
+    const { turns } = match.players[side];
+    const order = restorableOrder(target, turns);
+    if (!order) return;
+    if (order.charges !== undefined) card.orderCharges = order.charges;
+    card.readyAt = turns;
+    delete card.orderActivated;
+    delete card.orderPlayedTurn;
+    delete card.orderUsedTurn;
+    match.log.push({ type: 'order-ready', side, cardId: card.id, name: card.definition.name,
+      readyAt: card.readyAt, cooldown: 0, restored: true, orderCharges: card.orderCharges });
+  }),
   'ready-order': eachTarget((match, _job, _step, target) => reduceOrderCooldown(match, target, Infinity)),
-  'reduce-order-cooldown': applyAmount(reduceOrderCooldown),
+  'reduce-order-cooldown': eachTarget((match, job, step, target) =>
+    reduceOrderCooldown(match, target, valueOf(match, job, step.amount, target), step.target.orderState === 'cooling')),
   boost: applyAmount(boost),
   'advance-growth': applyAmount((match, { card, side }, amount) => {
     if (card.growth === undefined) return;

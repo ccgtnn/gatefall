@@ -12,6 +12,7 @@ export interface Placement {
 export interface TargetQuery {
   scope: 'source' | 'ref-set' | 'ref' | 'neighbors' | 'ally' | 'enemy' | 'field';
   ref?: string;
+  refs?: readonly string[];
   of?: string;
   row?: Row | 'source';
   rowRef?: string;
@@ -26,6 +27,7 @@ export interface TargetQuery {
   anyCategory?: readonly string[];
   deathwish?: boolean;
   unitOrOrder?: boolean;
+  orderState?: 'spent' | 'cooling';
   cleansable?: boolean;
   capture?: boolean;
   infected?: boolean;
@@ -181,6 +183,7 @@ interface PileEvent {
   friendly?: boolean;
   enemy?: boolean;
   firstLegendary?: boolean;
+  ordersUsed?: number;
   pile?: 'hand' | 'deck';
 }
 
@@ -256,6 +259,7 @@ export interface CardInstance {
   definition: CardDefinition;
   readyAt: number;
   orderPlayedTurn?: number;
+  orderActivated?: boolean;
   timerStartResolved?: boolean;
   power?: number;
   basePower?: number;
@@ -336,6 +340,7 @@ export interface PlayerState {
   lives: number;
   coins: number;
   marksPlaced: number;
+  ordersUsed?: number;
   turns: number;
   usedAbility: boolean;
   roundActed: boolean;
