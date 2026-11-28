@@ -45,7 +45,7 @@ export function createBotView(match) {
         return { ...card, preferredRow: row, swing: (card.power ?? 0) + swing + delayed + immediateWeatherValue(match, 'bot', card, row) };
       }
       if (card.definition.deploy?.steps.some((step) => step.amount?.playedCategory || step.amount?.startingCategory ||
-          step.action === 'play-from-hand' || step.chooseAll)) {
+          step.action === 'play-from-hand' || step.chooseAll || (step.action === 'damage' && step.target?.scope === 'source'))) {
         return { ...card, swing: (card.power ?? 0) + effectSwing(match, 'bot', card) + delayed };
       }
       if (card.definition.deploy?.steps.some((step) => step.status === 'infection' || step.action === 'replace-leader')) {
@@ -211,7 +211,7 @@ export function pickBotTarget(match) {
   const candidates = allies.length ? allies
     : preferHigherAmount ? optionsWithUnits.filter(({ card }) => amounts[card.id] === highest) : optionsWithUnits;
   const victims = kind === 'consume' ? replacementVictims(match.pending.job?.ability, candidates) : candidates;
-  const damagePriority = damageTargetPriority(match.pending);
+  const damagePriority = damageTargetPriority(match, match.pending);
   const forecast = kind === 'consume' && futureContext(match, match.pending.side);
   const priorities = {
     damage: (unit) => {
@@ -272,7 +272,8 @@ function easyTurn(match) {
   const alreadyWon = view.opponentPassed && view.score > view.opponentScore;
   if (!alreadyWon) {
     if (order) {
-      const damage = order.card.definition.order.steps.find(({ action }) => action === 'damage');
+      const damage = order.card.definition.order.steps.find(({ action, target }) =>
+        action === 'damage' && !(target?.scope === 'neighbors' && target.of));
       if (!damage || damage.amount?.count || enemies.some(({ card }) => lethalDamage(card, damage.amount) || (card.armor ?? 0) <= 1)) {
         return { type: 'order', cardId: order.card.id };
       }

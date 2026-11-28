@@ -94,6 +94,7 @@ export interface EffectStep {
   receiver?: TargetQuery;
   amount?: EffectValue;
   count?: EffectValue;
+  max?: number;
   power?: EffectValue;
   when?: StepCondition;
   sourceRow?: Row;

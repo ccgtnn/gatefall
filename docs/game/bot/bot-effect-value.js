@@ -23,12 +23,20 @@ export function damagePoints(card, amount, armor = card.armor ?? 0, friendly = f
   return swing === undefined ? loss - (loss > 0 && loss < card.power ? woundBoost(card, friendly) : 0) : -swing;
 }
 
-export function damageTargetPriority({ side, amount, amounts }) {
-  return ({ card, side: targetSide }) => {
+export function damageTargetPriority(match, { side, amount, amounts, key, job }) {
+  const splash = job?.ability.steps.find(({ action, target }) =>
+    action === 'damage' && target?.scope === 'neighbors' && target.of === key);
+  return (unit) => {
+    const { card, side: targetSide } = unit;
     const hit = amounts?.[card.id] ?? amount;
     const points = damagePoints(card, hit, undefined, targetSide === side);
     if (targetSide === side) return -1 - points;
     const lethal = points > 0 && (lethalDamage(card, hit) || armorBreakSwing(card) < 0 && hit >= card.armor);
+    if (splash) {
+      const aimed = { ...job, refs: { ...job.refs, [key]: card.id } };
+      return points + Number(lethal) + targets(match, aimed, splash.target).reduce((sum, neighbor) =>
+        sum + damagePoints(neighbor.card, valueOf(match, aimed, splash.amount, neighbor)), 0);
+    }
     // Keep the existing preference for killing an enemy or interrupting a big unit.
     if (lethal) return 100 + points;
     if (statusCount(card, 'shield') || (hit > (card.armor ?? 0) && woundBoost(card, false)) || points < 0) return points;

@@ -188,6 +188,54 @@ const aggressorFire = ability([randomHit(enemies, 1)]);
 
 const protectorateExtras = [
   {
+    id: 'overseer', name: 'Надзиратель', provision: 6, power: 5,
+    type: 'unit', rarity: 'epic', faction: 'protectorate',
+    text: 'Броня 1. Рвение. Приказ (1 заряд): заблокируй выбранный вражеский отряд.',
+    art: 'overseer.webp', armor: 1, zeal: true,
+    order: {
+      charges: 1,
+      ...ability([{ ...action('status', chosen('enemy'), 1), status: 'lock' }],
+        [choice('enemy', enemies, 'Выбери вражеский отряд для Блокировки.', { kind: 'lock' })]),
+    },
+    keywords: ['Броня', 'Рвение', 'Приказ', 'Заряды', 'Блокировка'],
+  },
+  {
+    id: 'retribution-battery', name: 'Батарея «Возмездие»', provision: 8, power: 3,
+    type: 'unit', rarity: 'epic', faction: 'protectorate',
+    text: 'Броня 1. Приказ: нанеси выбранному вражескому отряду 3 урона, а его соседям — по 1 урону. Перезарядка: 3 хода.',
+    art: 'retribution-battery.webp', armor: 1,
+    order: {
+      cooldown: 3,
+      ...ability([
+        // Resolve the splash while the chosen unit still anchors its neighbors.
+        action('damage', { ...adjacent, of: 'enemy' }, 1),
+        action('damage', chosen('enemy'), 3),
+      ], [enemyChoice(3)]),
+    },
+    keywords: ['Броня', 'Приказ', 'Перезарядка', 'Урон', 'Соседи'],
+  },
+  {
+    id: 'unbreakable', name: 'Неуязвимые', provision: 4, power: 7,
+    type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    text: 'При розыгрыше: нанеси этому отряду 3 урона. В конце твоего хода: дай этому отряду 1 броню, если у него меньше 3 брони.',
+    art: 'unbreakable.webp',
+    aiHints: { handPotential: 5 },
+    deploy: ability([action('damage', self, 3)]),
+    endTurn: ability([{ ...action('armor', self, 1), max: 3 }]),
+    keywords: ['Урон', 'Броня'],
+  },
+  {
+    id: 'destroyer', name: 'Разрушитель', provision: 5, power: 5,
+    type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    text: 'Только Поверхность. Приказ: нанеси 2 урона выбранному вражескому отряду. Перезарядка: 3 хода.',
+    art: 'destroyer.webp', requiredRow: 'surface',
+    order: {
+      cooldown: 3,
+      ...ability([action('damage', chosen('enemy'), 2)], [enemyChoice(2)]),
+    },
+    keywords: ['Приказ', 'Перезарядка', 'Урон'],
+  },
+  {
     id: 'field-medic', name: 'Полевой реаниматор', faction: 'protectorate', type: 'unit',
     rarity: 'gold', provision: 9, power: 3,
     text: 'Сыграй обычный отряд из своего сброса.',

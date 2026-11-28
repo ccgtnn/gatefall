@@ -289,7 +289,11 @@ export const effectOperations = Object.freeze({
     if (card.counter === 0) match.effects.unshift({ ability: card.definition.counter.effect,
       side, sourceId: card.id, sourceDefinitionId: card.definition.id, requiredSource: true, cardAbility: true });
   }),
-  armor: applyAmount((match, target, amount, sourceDefinitionId) => applyStatus(match, target, 'armor', amount, { sourceDefinitionId })),
+  armor: eachTarget((match, job, step, target) => {
+    const amount = valueOf(match, job, step.amount, target);
+    const room = Math.max(0, (step.max ?? Infinity) - statusCount(target.card, 'armor'));
+    return applyStatus(match, target, 'armor', Math.min(amount, room), { sourceDefinitionId: job.sourceDefinitionId });
+  }),
   'infection-tick': applyAmount(tickInfection),
   'grant-zeal': eachTarget((match, _job, _step, target) => {
     if (canGrantZeal(target, match.players[target.side].turns)) reduceOrderCooldown(match, target, Infinity);
