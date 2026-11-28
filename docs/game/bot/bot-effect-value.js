@@ -96,6 +96,11 @@ export function feePayoff(context, unit, free, later = false) {
   }, 0);
 }
 
+/**
+ * @param {any} match
+ * @param {string} side
+ * @param {{ coins?: number, tributeRow?: string, spawned?: number, allCoinsSurplus?: boolean }} [options]
+ */
 function bestFee(match, side, { coins = match.players[side].coins, tributeRow, spawned = 0, allCoinsSurplus = false } = {}) {
   const fees = availableFees(match, side);
   if (!fees.length) return;

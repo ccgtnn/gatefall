@@ -24,7 +24,7 @@ export const TAVERN_QUESTS = Object.freeze([
   ['league', 'Сыграй матч в Лиге', 1],
   ['booster', 'Открой 1 бустер', 1],
   ['collect', 'Собери ресурсы на базе', 1],
-].map(([id, title, goal, difficulty = 'normal']) =>
+].map(/** @param {any[]} quest */ ([id, title, goal, difficulty = 'normal']) =>
   Object.freeze({ id, title, goal, reward: TAVERN_REWARDS[difficulty] })));
 
 export const TAVERN_QUEST_BY_ID = new Map(TAVERN_QUESTS.map((quest) => [quest.id, quest]));

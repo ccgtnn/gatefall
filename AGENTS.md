@@ -14,6 +14,7 @@
 | `npm run test:bot` | Бот, его стратегия и сбор статистики для арены |
 | `npm run test:ui` | Интерфейс, каталог, колоды, звук, сборка Pages |
 | `npm run --silent ctx -- --help` | Список пакетов контекста для передачи кода |
+| `npm run check:types` | Проверка типов: файлы с `// @ts-check` и вся `docs/game` целиком (`jsconfig.game.json`). Без сети — локальный `tsc -p jsconfig.json --noEmit && tsc -p jsconfig.game.json --noEmit` |
 
 ## Зоны docs/game
 
@@ -34,7 +35,7 @@
 
 | Область | Файлы |
 | --- | --- |
-| Сборка фракций и стартовые колоды | `docs/game/cards/cards.js`, `docs/game/cards/decks.js` |
+| Сборка фракций и колоды | `docs/game/cards/cards.js`, `docs/game/cards/decks.js`: `STARTER_DECKS` — стартовые колоды игрока и бота быстрого матча, `PRESETS` — старые пресеты только для Лиги и тестов |
 | Карты и лидеры фракций | `docs/game/cards/factions/protectorate.js`, `growth.js`, `captains.js`, `choir.js` |
 | Словарь способностей | `docs/game/shared/card-keywords.js` |
 | Нейтральные карты | `docs/game/cards/factions/neutral-cards.js`, `tests/battle/neutral-cards.test.js` |

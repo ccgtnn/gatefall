@@ -63,10 +63,11 @@ const testReport = createTestMatchReport({ storage: localStorage, buildVersion: 
 const testFeedback = createTestMatchFeedback(testReport);
 const deckStore = createDeckStorage(storage);
 const framePreferences = createFramePreferences(storage, document.documentElement);
-// Reward Book fields: before `progress` exists the stored choice falls back to standard; refreshed below.
-const battlefieldPreferences = createBattlefieldPreferences(storage, document.documentElement, (nodeId) => {
-  try { return progress.get().unlocked.has(nodeId); } catch { return false; }
-});
+// Reward Book cosmetics ask for unlocks on every card-back render; reading progress parses the whole save,
+// so keep the unlocked set cached and refresh it when progress changes (synced below once progress exists).
+let bookUnlocked = new Set();
+const rewardUnlocked = (nodeId) => bookUnlocked.has(nodeId);
+const battlefieldPreferences = createBattlefieldPreferences(storage, document.documentElement, rewardUnlocked);
 const stats = createFactionStats(Object.keys(FACTIONS), storage);
 const botDifficulty = createBotDifficulty(storage);
 const settings = createSettings(app, (surrender) => session.leave(surrender), async () => {
@@ -85,8 +86,14 @@ turns = createMatchTurn({
   onMatchChanged: (...args) => session.onMatchChanged(...args),
 });
 const progress = createRewardProgress(storage, navigator.locks, { enqueueReward });
-battlefieldPreferences.refresh();
-const cardBackPreferences = createCardBackPreferences(storage, (nodeId) => progress.get().unlocked.has(nodeId));
+const cardBackPreferences = createCardBackPreferences(storage, rewardUnlocked);
+function syncBookUnlocks() {
+  bookUnlocked = progress.get().unlocked;
+  battlefieldPreferences.refresh();
+  cardBackPreferences.refresh();
+}
+syncBookUnlocks();
+progress.subscribe(syncBookUnlocks);
 useCardBacks(cardBackPreferences.art);
 const menu = createMatchMenu(() => turns.match, () => settings.showBotThoughts(), testFeedback);
 const { drawer } = menu;

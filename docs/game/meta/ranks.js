@@ -7,6 +7,10 @@ const energyFromRank10 = [2, 4, 6, 8, 10, 12, 15, 18, 21, 24, 27, 31, 35, 40, 45
   ...Array.from({ length: 25 }, (_, index) => 55 + 5 * index)];
 const shardsByRank = { 10: 1, 15: 2, 20: 3, 25: 5, 30: 6, 35: 7, 40: 8, 45: 9, 50: 12 };
 
+// Claimed match ids only guard against crediting the same result twice (a reload on the result screen),
+// so the save keeps the most recent ones instead of growing with every match ever played.
+export const RECENT_MATCH_IDS = 200;
+
 export const MONTHLY_RANKS = Object.freeze(roundThresholds.map((rounds, rank) => Object.freeze({
   rank, rounds,
   keys: !rank ? 0 : rank % 5 === 0 ? 5 + Number(rank > 25) : 1 + Number(rank >= 10) + Number(rank >= 20) + Number(rank > 35),
@@ -21,7 +25,7 @@ export function syncRanks(previous, time) {
   const month = date.getMonth();
   const period = year * 12 + month;
   if (previous && period <= previous.period) return previous;
-  return { period, resetAt: new Date(year, month + 1, 1).getTime(), rounds: 0, matches: previous?.matches ?? [] };
+  return { period, resetAt: new Date(year, month + 1, 1).getTime(), rounds: 0, matches: (previous?.matches ?? []).slice(-RECENT_MATCH_IDS) };
 }
 
 export function rankStanding(rounds) {

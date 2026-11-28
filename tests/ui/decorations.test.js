@@ -221,6 +221,8 @@ test('card backs: each faction picks standard, its improved Reward Book back or 
   assert.match(cardBack('growth').src, /back-growth\.webp/);
   assert.match(cardBack('choir', 'booster-card-back', null).src, /back-choir\.webp/, 'booster covers keep the faction back');
   bought.clear();
+  assert.equal(backs.current('choir'), 'improved', 'resolved once until unlocks are refreshed');
+  backs.refresh();
   assert.equal(backs.current('choir'), 'standard');
 
   const scope = new AbortController();

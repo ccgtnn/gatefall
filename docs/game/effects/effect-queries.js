@@ -21,6 +21,10 @@ export function pauseForChoice(match, job, kind, key, options, prompt, extra) {
   return PAUSED;
 }
 
+/**
+ * @param {any} match
+ * @param {{ cardId?: string, before?: any }} [options]
+ */
 export function pendingEffectSource(match, { cardId, before } = {}) {
   const pending = match.pending;
   if (!pending) return;
