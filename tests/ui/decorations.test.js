@@ -148,7 +148,7 @@ test('the flagship bridge and heart of growth share their board layout and use s
   press(fieldsTab);
   const [, , metal, bridge, newYear, growth] = fieldOptions.children;
   assert.equal(byClass(metal, 'decoration-name').textContent, 'Тактический стол');
-  assert.equal(byClass(newYear, 'decoration-name').textContent, 'Новогодний стол');
+  assert.equal(byClass(newYear, 'decoration-name').textContent, 'Зимний лес');
 
   for (const [option, id, name] of [
     [bridge, 'bridge', 'Мостик флагмана'],
@@ -235,4 +235,30 @@ test('card backs: each faction picks standard, its improved Reward Book back or 
   assert.equal(backOptions.children.length, 12);
   assert.equal(backOptions.children[0].getAttribute('aria-pressed'), 'true');
   assert.equal(backOptions.children[1].getAttribute('aria-disabled'), 'true');
+});
+
+test('template fields share the bridge grid, pass their art through a CSS variable and ship light WebP files', (t) => {
+  const { panel, root, fields } = fixture(t);
+  root.style = { values: new Map(), setProperty(name, value) { this.values.set(name, value); }, removeProperty(name) { this.values.delete(name); } };
+  const template = fields.choices().filter(({ layout }) => layout === 'template');
+  assert.equal(template.length, 18);
+  for (const { art } of template) {
+    const file = readFileSync(new URL('../../docs/art/' + art, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP', art);
+    assert.ok(file.length <= 250_000, art + ' is light');
+  }
+  const [, fieldsTab] = byRole(panel, 'tab');
+  const [, fieldOptions] = byRole(panel, 'tabpanel');
+  press(fieldsTab);
+  const forest = fieldOptions.children.find((option) => byClass(option, 'decoration-name').textContent === 'Зимний лес');
+  press(forest);
+  assert.equal(root.dataset.battlefieldChoice, 'new-year');
+  assert.equal(root.dataset.battlefieldLayout, 'template');
+  assert.match(root.style.values.get('--battlefield-art'), /battlefield-winter-forest\.webp/);
+  press(fieldOptions.children.find((option) => byClass(option, 'decoration-name').textContent === 'Мостик флагмана'));
+  assert.equal(root.dataset.battlefieldLayout, undefined);
+  assert.equal(root.style.values.has('--battlefield-art'), false);
+  const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-battlefield-layout="template"\], \[data-battlefield-choice="bridge"\][^{]*\.match-board \{[^}]+var\(--battlefield-art/);
+  assert.ok(!css.includes('new-year'));
 });

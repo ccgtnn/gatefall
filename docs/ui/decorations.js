@@ -17,17 +17,40 @@ const frames = [
   { id: 'exemplars-crystal', name: 'Кристаллы Безупречных' },
 ];
 
+// Every 'template' field is painted over battlefield-bridge.webp: four rows on the left, the hand on the right,
+// so they all share the bridge grid in decorations.css ([data-battlefield-layout="template"]).
+const BOOK_FIELD_ART = {
+  'protectorate:lower-horizon': 'battlefield-night-shipyard.webp',
+  'growth:lower-horizon': 'battlefield-mycelium-valley.webp',
+  'choir:lower-horizon': 'battlefield-sleeper-temple.webp',
+  'captains:lower-horizon': 'battlefield-flagship-deck.webp',
+  'neutral:lower-horizon': 'battlefield-orbital-haven.webp',
+  'debris-belt:lower-horizon': 'battlefield-debris-fog.webp',
+  'border-station:upper-horizon': 'battlefield-border-hall.webp',
+  'border-station:lower-horizon': 'battlefield-sector-edge.webp',
+  'dead-colony:lower-horizon': 'battlefield-dead-colony.webp',
+  'black-market:lower-horizon': 'battlefield-black-market.webp',
+  'pirate-cove:lower-horizon': 'battlefield-pirate-cove.webp',
+  'smuggler-nebula:lower-horizon': 'battlefield-smuggler-nebula.webp',
+};
+
 const battlefields = [
   { id: 'standard', name: 'Стандартное поле', art: 'home-nebula.webp' },
   { id: 'wood', name: 'Деревянная доска', art: 'battlefield-wood.webp' },
   { id: 'metal', name: 'Тактический стол', art: 'battlefield-metal.webp' },
   { id: 'bridge', name: 'Мостик флагмана', art: 'battlefield-bridge.webp' },
-  { id: 'new-year', name: 'Новогодний стол', art: 'battlefield-new-year.webp' },
+  // 'new-year' keeps its id so a saved choice survives; the Winter Forest replaced the old New Year table.
+  { id: 'new-year', name: 'Зимний лес', art: 'battlefield-winter-forest.webp', layout: 'template' },
   { id: 'heart-of-growth', name: 'Сердце Поросли', art: 'battlefield-heart-of-growth.webp' },
-  // Fields from the Reward Book open after purchase. Until their art is drawn they show the standard nebula.
+  { id: 'fireplace', name: 'Вечер у камина', art: 'battlefield-fireplace.webp', layout: 'template' },
+  { id: 'village-yard', name: 'Деревенский двор', art: 'battlefield-village-yard.webp', layout: 'template' },
+  { id: 'chalkboard', name: 'Школьная доска', art: 'battlefield-chalkboard.webp', layout: 'template' },
+  { id: 'ice-rink', name: 'Ночной каток', art: 'battlefield-ice-rink.webp', layout: 'template' },
+  { id: 'to-the-stars', name: 'К звёздам!', art: 'battlefield-to-the-stars.webp', layout: 'template' },
+  // Fields from the Reward Book open after purchase.
   ...REWARD_SECTIONS.flatMap(({ chapters }) => chapters.flatMap(({ nodes }) => nodes))
     .filter(({ kind }) => kind === 'battlefield')
-    .map(({ id, label }) => ({ id: 'book-' + id.replace(':', '-'), name: label, art: 'home-nebula.webp', reward: id })),
+    .map(({ id, label }) => ({ id: 'book-' + id.replace(':', '-'), name: label, art: BOOK_FIELD_ART[id], reward: id, layout: 'template' })),
 ];
 
 export function createFramePreferences(storage, root) {
@@ -89,15 +112,28 @@ export function createCardBackPreferences(storage, rewardUnlocked = () => false)
 /** @param {(nodeId: string) => boolean} [rewardUnlocked] */
 export function createBattlefieldPreferences(storage, root, rewardUnlocked = () => false) {
   return createChoicePreferences(storage, root, BATTLEFIELD_STORAGE_KEY, 'battlefieldChoice', () => battlefields.map((item) =>
-    item.reward ? { ...item, locked: !rewardUnlocked(item.reward) } : item));
+    item.reward ? { ...item, locked: !rewardUnlocked(item.reward) } : item), applyFieldLayout);
 }
 
-function createChoicePreferences(storage, root, key, attribute, source) {
+/** Template fields reuse one grid and pass their picture through --battlefield-art. */
+function applyFieldLayout(root, choice) {
+  if (choice?.layout) {
+    root.dataset.battlefieldLayout = choice.layout;
+    root.style?.setProperty?.('--battlefield-art', `url("${assetUrl('./art/' + choice.art)}")`);
+  } else {
+    delete root.dataset.battlefieldLayout;
+    root.style?.removeProperty?.('--battlefield-art');
+  }
+}
+
+function createChoicePreferences(storage, root, key, attribute, source, onApply = undefined) {
   const list = () => typeof source === 'function' ? source() : source;
   let current;
   function apply(id) {
-    current = list().some((choice) => choice.id === id && !choice.locked) ? id : 'standard';
+    const choice = list().find((item) => item.id === id && !item.locked);
+    current = choice ? id : 'standard';
     root.dataset[attribute] = current;
+    onApply?.(root, choice);
   }
   function refresh() {
     try { apply(storage?.getItem(key)); }
