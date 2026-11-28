@@ -16,9 +16,6 @@ export const BUILDINGS = Object.freeze({
   warehouse: { name: 'Склад', art: 'warehouse', cost: { gold: 250, steel: 80, energyCells: 25 }, effect: (level) => `Запас производства · ${productionHours(level)} ч на здание` },
   gate: { name: 'Врата', art: 'gate', cost: { gold: 600, steel: 150, energyCells: 75, gateShards: 5 }, effect: (level) => `Испытания в неделю: ${level >= 3 ? 2 : 1}${level >= 5 ? ' · бонусные модификаторы и награды' : ''} · скоро`, details: 'Испытание против особых противников.' },
 });
-export const BUILDING_BY_PLOT = Object.freeze(Object.fromEntries(
-  Object.entries(BUILDINGS).filter(([, { plot }]) => plot).map(([kind, { plot }]) => [plot, kind]),
-));
 
 export function buildingSlot(kind) {
   return Object.hasOwn(BUILDINGS, kind) ? BUILDINGS[kind].plot ?? kind : undefined;

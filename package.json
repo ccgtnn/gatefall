@@ -13,7 +13,7 @@
     "ctx": "node tools/context.mjs",
     "export:review": "node tools/export-review.mjs",
     "test:ui": "node --test \"tests/ui/*.test.js\"",
-    "check:types": "npx -y -p typescript tsc -p jsconfig.json --noEmit"
+    "check:types": "npx -y -p typescript tsc -p jsconfig.json --noEmit && npx -y -p typescript tsc -p jsconfig.game.json --noEmit"
   },
   "engines": {
     "node": ">=22"

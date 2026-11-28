@@ -186,7 +186,7 @@ export const NEUTRAL_CARDS = Object.freeze([
         pileEvents: { play: { friendly: true, pile: 'deck', firstLegendary: true,
           ability: ability([{ action: 'summon-from-deck', row: 'random' }]) } },
       }],
-  ].map(([id, name, rarity, provision, power, text, rules]) => Object.freeze({
+  ].map(/** @param {any[]} entry */ ([id, name, rarity, provision, power, text, rules]) => Object.freeze({
     id, name, rarity, faction: NEUTRAL, provision, type: 'unit', ...(power === null ? {} : { power }), text, ...rules,
   })),
   Object.freeze({

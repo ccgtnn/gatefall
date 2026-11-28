@@ -14,7 +14,9 @@ import { ROW_LIMIT, applyAction, availableRows, canEndTurn, canPass, playableCar
 
 import { armorBreakSwing, consumeBonus, futureContext, remainingTurns, wantsToHoldInheritance } from './bot-future-value.js';
 
+/** @type {import('../../../types/contracts').Action} */
 const PASS = { type: 'pass' };
+/** @type {import('../../../types/contracts').Action} */
 const END = { type: 'end-turn' };
 const SIMULATION = { random: () => .5 };
 const UNKNOWN_PLAY = createCard('unknown-play', {
@@ -110,9 +112,10 @@ export function stratagemBeforePass(state, side, action) {
 }
 
 function abilities(state, side) {
+  /** @type {import('../../../types/contracts').Action[]} */
   const actions = availableOrders(state, side).filter((unit) => usefulWeatherOrder(state, side, unit) &&
     !holdsStratagem(state, side, unit.card)).map(({ card }) => ({ type: 'order', cardId: card.id }));
-  actions.push(...availableFees(state, side).map(({ card }) => ({ type: 'fee', cardId: card.id })));
+  actions.push(...availableFees(state, side).map(({ card }) => ({ type: /** @type {const} */ ('fee'), cardId: card.id })));
   if (canUseBotLeader(state, side)) actions.push({ type: 'leader' });
   return actions;
 }

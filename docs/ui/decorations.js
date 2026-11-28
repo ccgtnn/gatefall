@@ -52,9 +52,15 @@ export function cardBackChoices(faction, rewardUnlocked = () => false) {
 /** @param {(nodeId: string) => boolean} [rewardUnlocked] */
 export function createCardBackPreferences(storage, rewardUnlocked = () => false) {
   let saved = {};
-  const choice = (faction) => cardBackChoices(faction, rewardUnlocked)
-    .find(({ id, locked }) => id === saved[faction] && !locked) ?? cardBackChoices(faction)[0];
+  // Backs render for every card in hand and deck; resolve each faction once until the choice or unlocks change.
+  const resolved = new Map();
+  function choice(faction) {
+    if (!resolved.has(faction)) resolved.set(faction, cardBackChoices(faction, rewardUnlocked)
+      .find(({ id, locked }) => id === saved[faction] && !locked) ?? cardBackChoices(faction)[0]);
+    return resolved.get(faction);
+  }
   function refresh() {
+    resolved.clear();
     try {
       const parsed = JSON.parse(storage?.getItem(CARD_BACK_STORAGE_KEY) ?? '{}');
       saved = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
@@ -70,6 +76,7 @@ export function createCardBackPreferences(storage, rewardUnlocked = () => false)
     select(faction, id) {
       if (!cardBackChoices(faction, rewardUnlocked).some((item) => item.id === id && !item.locked)) return false;
       saved = { ...saved, [faction]: id };
+      resolved.delete(faction);
       try {
         if (!storage) return false;
         storage.setItem(CARD_BACK_STORAGE_KEY, JSON.stringify(saved));

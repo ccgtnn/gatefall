@@ -123,14 +123,20 @@ frontier['dead-colony'] = {
   ],
 };
 
+/**
+ * @typedef {{ id: string, legacyParents: string[], parents: string[], finale: boolean, cost: number, label: string,
+ *   kind: string, value: any, keyReward?: number, x?: number, y?: number }} RewardNode
+ */
+
 function chapter(id, title, faction, rewards, image = faction.image) {
   const extension = frontier[id];
   const { columns, paths } = extension ?? layouts[id];
   const fullId = (stop) => id + ':' + stop;
+  /** @type {RewardNode[]} */
   const nodes = stops.map(([stop, legacyParent, cost], index) => {
     const [label, kind, value] = rewards[index];
     return { id: fullId(stop), legacyParents: legacyParent ? [fullId(legacyParent)] : [],
-      parents: [], finale: true, cost, label, kind, value };
+      parents: [], finale: true, cost: /** @type {number} */ (cost), label, kind, value };
   });
   if (extension) {
     for (const path of layouts[id].paths) {

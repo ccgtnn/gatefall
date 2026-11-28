@@ -35,7 +35,9 @@ const STATUS_RULES = Object.freeze({
 });
 
 export function statusEndTurn(card) {
-  return Object.values(STATUS_RULES).filter((rule) => rule.turnEnd && rule.read(card))
+  /** @type {{ read: (card: any) => any, turnEnd?: string }[]} */
+  const rules = Object.values(STATUS_RULES);
+  return rules.filter((rule) => rule.turnEnd && rule.read(card))
     .map((rule) => ({ action: rule.turnEnd, target: { scope: 'source' } }));
 }
 

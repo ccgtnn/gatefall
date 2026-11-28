@@ -15,7 +15,9 @@ import { armorBreakSwing, delayedCardValue, futureContext, wantsToHoldInheritanc
 
 export { visibleSupply } from './bot-supply.js';
 
+/** @type {import('../../../types/contracts').Action} */
 const PASS = { type: 'pass' };
+/** @type {import('../../../types/contracts').Action} */
 const END = { type: 'end-turn' };
 export const ROLLOUT_SAMPLES = 9;
 

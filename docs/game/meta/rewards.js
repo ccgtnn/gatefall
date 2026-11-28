@@ -3,7 +3,7 @@
 /** @typedef {import('../../../types/contracts').Progress} Progress */
 /** @typedef {import('../../../types/contracts').ProgressOptions} ProgressOptions */
 
-import { rankRewards, syncRanks } from './ranks.js';
+import { rankRewards, RECENT_MATCH_IDS, syncRanks } from './ranks.js';
 import { advanceTavern, questComplete, replaceTavernQuest, syncTavern, TAVERN_QUEST_BY_ID, tavernEventAmounts, trackTavernMatch } from './tavern.js';
 import { createLeague, DIAMOND, finishLeagueMatch, leagueStake, needsLeagueReset, reserveLeagueMatch, resetLeagueWeek, upgradeLeague } from './league.js';
 import { victoryGold, weeklyReward } from './outpost.js';
@@ -165,7 +165,7 @@ export function createRewardProgress(storage, locks, { random = Math.random, now
     const { keys, ...materials } = rankRewards(current.rounds, next);
     if (!Number.isSafeInteger(keysWith(state, keys)) ||
       !creditMaterials(state.base.materials, materials)) return false;
-    state.ranks = { ...current, rounds: next, matches: [...current.matches, id] };
+    state.ranks = { ...current, rounds: next, matches: [...current.matches, id].slice(-RECENT_MATCH_IDS) };
     state.rankKeys += keys;
     enqueueReward({ title: 'Награда за ранг', source: 'Месячные ранги', reward: { keys, ...materials } });
     return true;
@@ -383,7 +383,7 @@ export function createRewardProgress(storage, locks, { random = Math.random, now
           const gold = victoryGold(state.base.buildings.outpost?.level);
           if (!Number.isSafeInteger(state.rewardGold + gold)) return 'unavailable';
           state.rewardGold += gold;
-          state.rewardedMatches = [...state.rewardedMatches, matchId];
+          state.rewardedMatches = [...state.rewardedMatches, matchId].slice(-RECENT_MATCH_IDS);
           enqueueReward({ title: 'Золото за победу', source: 'Итоги матча', reward: { gold } });
         }
         if (!creditRankRounds(state, matchId, rounds, time, enqueueReward)) return 'unavailable';

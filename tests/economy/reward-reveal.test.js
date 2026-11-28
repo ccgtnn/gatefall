@@ -209,3 +209,17 @@ test('the reward dialog waits for the results gate and lets the player collect a
   assert.equal(dialog.open, false);
   assert.deepEqual(essenceGains, [20, 50]);
 });
+
+test('claimed match ids keep only the recent ones, so the save does not grow with every match', async () => {
+  const { RECENT_MATCH_IDS } = await import('../../docs/game/meta/ranks.js');
+  const storage = localStorage();
+  const progress = createRewardProgress(storage);
+  for (let index = 0; index < RECENT_MATCH_IDS + 5; index++) {
+    assert.equal(await progress.rewardMatch('match-' + index, 'win', 'protectorate', 1), 'done');
+  }
+  const saved = JSON.parse(storage.getItem(REWARD_STORAGE_KEY));
+  assert.equal(saved.rewardedMatches.length, RECENT_MATCH_IDS);
+  assert.equal(saved.ranks.matches.length, RECENT_MATCH_IDS);
+  assert.equal(saved.rewardedMatches.at(-1), 'match-' + (RECENT_MATCH_IDS + 4));
+  assert.equal(await progress.rewardMatch('match-' + (RECENT_MATCH_IDS + 4), 'win', 'protectorate', 1), 'claimed');
+});

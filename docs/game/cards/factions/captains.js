@@ -16,6 +16,7 @@ const source = { scope: 'source' };
 const victim = { scope: 'ref', ref: 'hound' };
 const ability = (steps, select = []) => ({ steps, select });
 const profit = (amount) => ability([{ action: 'coins', amount }]);
+/** @param {object} [card] */
 const adjacent = (card = HOUND, amount = 1) => ({ action: 'spawn', card, row: 'source', position: 'right', amount });
 const fee = (coins, steps, conditions = {}) => ({ coins, steps, ...conditions });
 const houndChoice = { ref: 'hound', targets: { scope: 'ally', type: 'unit', category: HOUND_CATEGORY },

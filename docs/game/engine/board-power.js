@@ -158,6 +158,12 @@ export function damage(match, unit, amount, sourceDefinitionId, extra) {
   return 1;
 }
 
+/**
+ * @param {any} match
+ * @param {any} victim
+ * @param {any} consumer
+ * @param {{ multiplier?: number, extra?: number, grouped?: boolean, replacement?: boolean }} [options]
+ */
 export function consume(match, victim, consumer, { multiplier = 1, extra = 0, grouped, replacement } = {}) {
   if (!victim || !isUnit(victim.card)) return 0;
   if (!replacement && (!consumer || !isUnit(consumer.card) ||
