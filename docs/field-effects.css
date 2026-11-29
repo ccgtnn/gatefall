@@ -86,7 +86,7 @@
 .rules-dialog ul { padding-inline-start: 1.25rem; }
 .rules-dialog li + li { margin-top: .45rem; }
 .rules-dialog dt { margin-top: .55rem; font-weight: 700; color: #c7e8fa; }
-.rules-dialog dd { margin: .15rem 0 0; }
+.rules-dialog dd { margin: .15rem 0 0; font-size: .85rem; }
 .deck-choice .deck-record { font-size: .76rem; color: #e2eff7; font-variant-numeric: tabular-nums; }
 
 .choice-overlay {
@@ -163,6 +163,13 @@
   aspect-ratio: 2 / 3;
   touch-action: pan-x;
 }
+.choice-hand-icon {
+  align-self: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #bad0df;
+}
 .choice-layout { position: relative; display: flex; min-width: 0; min-height: 0; gap: 1rem; }
 .choice-scroll { display: none; }
 .deck-choice-cards {
@@ -208,13 +215,6 @@
     translate: 0 -6px;
     scale: 1.04;
   }
-}
-.deck-choice-name {
-  margin: .32rem 0 .18rem;
-  color: #effaff;
-  font-size: 1rem;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
 }
 .deck-choice-text {
   display: -webkit-box;
@@ -279,7 +279,7 @@
   to { transform: translateY(0); opacity: 1; }
 }
 @keyframes choice-fan {
-  from { transform: translate(var(--from-x, 0px), var(--from-y, 60%)) rotate(var(--fan, 0deg)) scale(.55); opacity: 0; }
+  from { transform: translate(var(--from-x, 0px), var(--from-y, 60px)) rotate(var(--fan, 0deg)) scale(.55); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 
@@ -338,9 +338,13 @@
     padding-inline: .75rem;
     mask-image: linear-gradient(90deg, transparent, #000 .65rem, #000 calc(100% - .65rem), transparent);
   }
-  .deck-choice-name { font-size: clamp(.72rem, 2.8dvh, .9rem); }
   .choice-overlay .choice-item .hand-card { touch-action: pan-x; }
   .choice-overlay .choice-hand .hand-card { width: 2.3rem; flex-basis: 2.3rem; }
+  .choice-overlay[data-choice-hand="always"] .choice-hand .hand-card {
+    min-height: 0;
+    width: 3.4rem;
+    flex-basis: 3.4rem;
+  }
 }
 .placement-choices {
   position: absolute;
@@ -450,7 +454,7 @@
 
 .match-screen .aim-snapped {
   outline: 2px solid var(--aim-color);
-  outline-offset: 1px;
+  outline-offset: 2px;
   box-shadow: 0 0 14px var(--aim-color);
 }
 
