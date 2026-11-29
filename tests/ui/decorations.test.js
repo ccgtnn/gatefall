@@ -260,5 +260,41 @@ test('template fields share the bridge grid, pass their art through a CSS variab
   assert.equal(root.style.values.has('--battlefield-art'), false);
   const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
   assert.match(css, /\[data-battlefield-layout="template"\], \[data-battlefield-choice="bridge"\][^{]*\.match-board \{[^}]+var\(--battlefield-art/);
-  assert.ok(!css.includes('new-year'));
+  assert.doesNotMatch(css.split('@media (orientation: landscape)')[0], /new-year|ice-rink/);
+});
+
+test('only fields with mobile art opt into the landscape touch grid', (t) => {
+  const { root, fields } = fixture(t);
+  root.style.removeProperty = (key) => { delete root.style[key]; };
+  const mobileFields = new Map([
+    ['new-year', 'battlefield-winter-forest-mobile.webp'],
+    ['ice-rink', 'battlefield-ice-rink-mobile.webp'],
+  ]);
+  assert.deepEqual(fields.choices().filter(({ mobileArt }) => mobileArt).map(({ id }) => id), [...mobileFields.keys()]);
+  const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
+  const mobileCss = css.match(/@media \(orientation: landscape\) and \(pointer: coarse\) \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(mobileCss);
+  const rules = [...mobileCss.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
+  assert.ok(rules.length > 0);
+  for (const [, selector] of rules) {
+    assert.match(selector.trim(), /^(?:\[data-battlefield-mobile(?:="(?:new-year|ice-rink)")?\]|:where\(\[data-battlefield-mobile\]\))/);
+  }
+  assert.match(mobileCss, /\[data-battlefield-mobile\] \.match-board \{[^}]+var\(--m-art\)/);
+
+  for (const { id, mobileArt } of fields.choices()) {
+    assert.equal(mobileArt, mobileFields.get(id), id);
+    if (!mobileArt) continue;
+    const file = readFileSync(new URL('../../docs/art/' + mobileArt, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP', mobileArt);
+    assert.ok(mobileCss.includes(`[data-battlefield-mobile="${id}"]`));
+    assert.equal(fields.select(id), true);
+    assert.equal(root.dataset.battlefieldMobile, id);
+    assert.equal(root.style['--m-art'], `url("./art/${mobileArt}")`);
+    for (const { id: otherId, locked } of fields.choices().filter((field) => !field.mobileArt)) {
+      if (locked) continue;
+      assert.equal(fields.select(otherId), true);
+      assert.equal(root.dataset.battlefieldMobile, undefined);
+      assert.equal(root.style['--m-art'], undefined);
+    }
+  }
 });
