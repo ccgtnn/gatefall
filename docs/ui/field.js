@@ -2,7 +2,7 @@ import { leagueCharacter } from './league-character.js';
 import { button, element, iconButton } from './dom.js';
 import { playerHand } from './hand.js';
 import { availableFees, canUseLeader } from '../game/effects/effects.js';
-import { HAND_LIMIT, canEndTurn, canPass } from '../game/engine/match.js';
+import { canEndTurn, canPass } from '../game/engine/match.js';
 import { createFieldChoices } from './field-choices.js';
 import { createFieldPanels } from './field-panels.js';
 import { createFieldRows } from './field-rows.js';
@@ -16,7 +16,7 @@ export function createBattlefield({ getMatch, isReplaying, getSelectedCardId, is
   const { readyOrderIds, sideView } = createFieldRows({
     getSelectedCardId, humanCanAct, isReplaying, placeSelected, playHuman,
   });
-  const { handSummary, leaderView, pileView, scoreView } = createFieldPanels({ humanCanAct, playHuman, showDrawer });
+  const { deckCorner, handSummary, leaderView, pileView, scoreView } = createFieldPanels({ humanCanAct, playHuman, showDrawer });
   const { deckChoice, tributeChoice } = createFieldChoices({ playHuman, canCancel, cancelTargeting, getTargetAction, choiceLocked, phoneChoice, testFeedback });
 
   function battlefield() {
@@ -87,10 +87,6 @@ export function createBattlefield({ getMatch, isReplaying, getSelectedCardId, is
       else action.title = 'Сначала разыграй карту или спасуй';
       action.setAttribute('aria-description', action.title);
     }
-    const humanCount = element('span', 'field-hand-count', players.human.hand.length + '/' + HAND_LIMIT);
-    humanCount.title = 'Карт в твоей руке';
-    const humanCorner = element('div', 'field-corner');
-    humanCorner.append(humanCount, pileView(match, 'human', 'deck'));
     const turnControls = element('div', 'field-turn-controls');
     if (phase === 'playing') {
       const label = element('p', 'field-turn-label', match.turn === 'human' ? 'Твой ход' : 'Ход противника');
@@ -104,12 +100,8 @@ export function createBattlefield({ getMatch, isReplaying, getSelectedCardId, is
       turnControls.append(label);
     }
     turnControls.append(action);
-    const botCorner = pileView(match, 'bot', 'deck');
-    botCorner.classList.add('field-compact-count');
-    humanCorner.classList.add('field-compact-count');
-    const botHand = handSummary(players.bot, 'bot');
-    right.append(botCorner, botHand, scoreView(match, 'bot'), turnControls, scoreView(match, 'human'),
-      handSummary(players.human, 'human'), humanCorner);
+    right.append(deckCorner(match, 'bot'), handSummary(players.bot, 'bot'), scoreView(match, 'bot'), turnControls,
+      scoreView(match, 'human'), handSummary(players.human, 'human'), deckCorner(match, 'human'));
     field.append(left, center, playerHand(match, humanCanAct() && !match.playedCard, selectCard, isReplaying), right);
     const opponent = getLeagueOpponent();
     const stage = opponent ? element('div', 'league-battle-stage') : game;

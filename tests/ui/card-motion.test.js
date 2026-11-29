@@ -226,7 +226,7 @@ test('a hidden deck uses its side’s hand stack, then the count and the half of
   const node = (left, top, width, height) => ({ getBoundingClientRect: () => ({ left, top, width, height }) });
   const fallback = new Map([
     ['.field-hand-stack[data-hand-side="human"]', node(100, 120, 40, 30)],
-    ['.field-corner .field-hand-count', node(160, 180, 30, 20)],
+    ['.field-corner [data-hand-count="human"]', node(160, 180, 30, 20)],
     ['.side[data-side="human"]', node(20, 80, 240, 90)],
   ]);
   let piles = [node(0, 0, 0, 0)];
@@ -234,7 +234,7 @@ test('a hidden deck uses its side’s hand stack, then the count and the half of
   assert.deepEqual(pileAnchor(screen, 'human', 'deck'), { x: 120, y: 135 });
   fallback.delete('.field-hand-stack[data-hand-side="human"]');
   assert.deepEqual(pileAnchor(screen, 'human', 'deck'), { x: 175, y: 190 });
-  fallback.delete('.field-corner .field-hand-count');
+  fallback.delete('.field-corner [data-hand-count="human"]');
   assert.deepEqual(pileAnchor(screen, 'human', 'deck'), { x: 140, y: 125 });
   piles.push(node(300, 230, 30, 30));
   assert.deepEqual(pileAnchor(screen, 'human', 'deck'), { x: 315, y: 245 });
@@ -292,7 +292,7 @@ function handScenario(t, count, side = 'human') {
   const cards = Array.from({ length: count }, (_, index) => ({ id: 'drawn-' + index }));
   const rect = { left: 20, top: 40, width: 80, height: 120 };
   const counter = screen.ownerDocument.createElement();
-  counter.className = 'bot-hand-count';
+  counter.className = 'field-hand-count';
   counter.getBoundingClientRect = () => rect;
   let rendered = false;
   const slots = cards.map(({ id }) => {
@@ -311,7 +311,7 @@ function handScenario(t, count, side = 'human') {
   });
   screen.querySelectorAll = (selector) => {
     if (selector.startsWith('[data-pile-side')) return [counter];
-    if (selector.startsWith('.bot-hand-count')) return [counter];
+    if (selector.startsWith('.field-corner [data-hand-count="bot"]')) return [counter];
     if (selector === '.hand [data-card-id]' && rendered) return slots;
     return [];
   };
@@ -344,7 +344,7 @@ test('opponent draw flies only card backs and announces the count after they lan
   assert.ok(flights.every((node) => node.children[0].children.length === 1 &&
     node.children[0].children[0].className === 'motion-draw-back'));
   assert.equal(overlays[3].textContent, '+3');
-  assert.ok(trace.lastIndexOf('motion-overlay motion-draw:end') < trace.indexOf('bot-hand-count:start'));
+  assert.ok(trace.lastIndexOf('motion-overlay motion-draw:end') < trace.indexOf('field-hand-count:start'));
 });
 
 test('round draw, disabled motion and disconnected screens only commit', async (t) => {

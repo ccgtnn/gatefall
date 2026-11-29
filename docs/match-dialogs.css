@@ -107,7 +107,7 @@ body:has(#app[data-reduced-motion="true"]) .field-drawer[open] { animation: none
 .rotate-notice { display: none; }
 @media (max-height: 540px), (max-width: 960px) {
   .field-center .board-row { grid-template-columns: clamp(25px, 5.6dvh, 46px) minmax(0, 1fr); }
-  .field-rail { padding: 2px; }
+  .field-rail { --field-rail-pad: 2px; }
   .field-score { gap: 1px; }
   .field-action { min-height: 1.75rem; }
 }

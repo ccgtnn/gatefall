@@ -1,5 +1,5 @@
 import { canUseLeader, leaderCooldown } from '../game/effects/effects.js';
-import { totalScore } from '../game/engine/match.js';
+import { HAND_LIMIT, totalScore } from '../game/engine/match.js';
 import { cardBack } from './card-back.js';
 import { cardArt, cardInspection, showCard } from './cards.js';
 import { button, element, sideLabel } from './dom.js';
@@ -36,6 +36,8 @@ export function createFieldPanels({ humanCanAct, playHuman, showDrawer }) {
     const player = match.players[side];
     const panel = element('div', 'field-score');
     panel.dataset.faction = player.factionId ?? '';
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', sideLabel[side]);
     const points = totalScore(player);
     const total = element('strong', 'field-total', points);
     total.dataset.score = side;
@@ -48,7 +50,9 @@ export function createFieldPanels({ humanCanAct, playHuman, showDrawer }) {
       const live = index < player.lives;
       lives.append(element('span', live ? 'life-stone is-live' : 'life-stone', live ? '◆' : '◇'));
     }
-    panel.append(element('span', 'field-score-side', sideLabel[side]), total, lives);
+    const name = element('span', 'field-score-side', sideLabel[side]);
+    name.setAttribute('aria-hidden', 'true');
+    panel.append(name, total, lives);
     const coins = element('span', 'field-coins');
     coins.dataset.coinsSide = side;
     coins.setAttribute('aria-label', 'Боевые монеты: ' + (player.coins ?? 0));
@@ -56,21 +60,29 @@ export function createFieldPanels({ humanCanAct, playHuman, showDrawer }) {
     coinIcon.setAttribute('aria-hidden', 'true');
     coins.append(coinIcon, element('strong', null, player.coins ?? 0));
     panel.append(coins);
-    if (side === 'bot') {
-      const count = element('span', 'field-hand-count bot-hand-count');
-      count.classList.toggle('is-passed', player.passed);
-      count.title = 'Карт в руке у бота';
-      count.setAttribute('role', 'img');
-      count.setAttribute('aria-label', 'Карт в руке у бота: ' + player.hand.length);
-      count.append(element('span', null, '▯'), element('strong', null, player.hand.length));
-      panel.append(count, element('span', 'field-round', 'Раунд ' + match.round));
-    }
+    if (side === 'bot') panel.append(element('span', 'field-round', 'Раунд ' + match.round));
     if (side === 'human' && player.passed) {
       const passed = element('span', 'field-passed', 'ПАС');
       passed.dataset.passedSide = side;
       panel.append(passed);
     }
     return panel;
+  }
+
+  function handCount(player, side) {
+    const count = element('span', 'field-hand-count', `${player.hand.length}/${HAND_LIMIT}`);
+    count.dataset.handCount = side;
+    count.title = side === 'human' ? 'Карт в твоей руке' : 'Карт в руке у бота';
+    count.setAttribute('role', 'img');
+    count.setAttribute('aria-label', `${count.title}: ${count.textContent}`);
+    count.classList.toggle('is-passed', player.passed);
+    return count;
+  }
+
+  function deckCorner(match, side) {
+    const corner = element('div', 'field-corner field-compact-count');
+    corner.append(handCount(match.players[side], side), pileView(match, side, 'deck'));
+    return corner;
   }
 
   function pileView(match, side, pile) {
@@ -107,12 +119,11 @@ export function createFieldPanels({ humanCanAct, playHuman, showDrawer }) {
     for (let index = 0; index < player.hand.length; index += 1) backs.append(cardBack(player.factionId));
     stack.classList.toggle('is-passed', player.passed);
     const numbers = element('span', 'field-hand-numbers');
-    numbers.append(element('span', null, 'В руке: ' + player.hand.length),
-      element('span', null, 'В колоде: ' + player.deck.length));
+    numbers.append(handCount(player, side), element('span', null, 'В колоде: ' + player.deck.length));
     if (human) stack.append(backs, numbers);
     else stack.append(numbers, backs);
     return stack;
   }
 
-  return { handSummary, leaderView, pileView, scoreView };
+  return { deckCorner, handSummary, leaderView, pileView, scoreView };
 }

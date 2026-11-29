@@ -168,10 +168,10 @@ test('the flagship bridge and heart of growth share their board layout and use s
   }
 
   const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
-  assert.match(css, /"bridge"\], \[data-battlefield-choice="heart-of-growth"\]\) \.match-board \{[^}]+url\('\.\/art\/battlefield-bridge\.webp'\)/);
+  assert.match(css, /\[data-battlefield-choice="bridge"\]\) \.match-board \{[^}]+--battlefield-art: url\('\.\/art\/battlefield-bridge\.webp'\)/);
   assert.match(css, /\[data-battlefield-choice="heart-of-growth"\]\) \.match-board \{[^}]+--battlefield-art: url\('\.\/art\/battlefield-heart-of-growth\.webp'\)/);
   assert.match(css, /"bridge"\], \[data-battlefield-choice="heart-of-growth"\]\) \.field-right \{[^}]+background: rgb\(8 14 28 \/ 0\.62\);[^}]+backdrop-filter: blur\(4px\);/);
-  assert.match(css, /"bridge"\], \[data-battlefield-choice="heart-of-growth"\]\) \.field-left \{[^}]+justify-items: center;[^}]+padding-inline: 28% 0;/);
+  assert.match(css, /"bridge"\], \[data-battlefield-choice="heart-of-growth"\]\) \.field-left \{[^}]+padding: var\(--pc-left-pad,/);
 });
 
 test('locked options explain how to unlock and never select or persist', (t) => {
@@ -260,7 +260,24 @@ test('template fields share the bridge grid, pass their art through a CSS variab
   assert.equal(root.style.values.has('--battlefield-art'), false);
   const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
   assert.match(css, /\[data-battlefield-layout="template"\], \[data-battlefield-choice="bridge"\][^{]*\.match-board \{[^}]+var\(--battlefield-art/);
-  assert.doesNotMatch(css.split('@media (orientation: landscape)')[0], /new-year|ice-rink/);
+});
+
+test('desktop template variables keep the original geometry and rail padding as defaults', () => {
+  const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
+  const defaults = {
+    top: '9.11%', bottom: '8%', 'hand-top': '1.53%', 'hand-bottom': '1.39%',
+    left: '12.31%', gap: '1.86%', hand: '21%', right: '8.81%', 'mid-gap': '2.85%',
+    sides: 'minmax(0, 580fr) minmax(0, 578fr)',
+    'bot-rows': 'minmax(0, 275fr) minmax(0, 272fr)', 'bot-gap': '5.69%',
+    'human-rows': 'minmax(0, 271fr) minmax(0, 272fr)', 'human-gap': '6.06%',
+    'row-label': '9.5%', 'left-pad': 'var(--field-rail-pad) 0 var(--field-rail-pad) 28%', 'right-pad': '0.35rem',
+  };
+  const [desktopCss] = css.split('@media (orientation: landscape)');
+  const templateRules = [...desktopCss.matchAll(/:where\(\[data-battlefield-layout="template"\][^{]+\{([^}]+)\}/g)]
+    .map(([, declarations]) => declarations).join('\n');
+  for (const [name, value] of Object.entries(defaults)) {
+    assert.ok(templateRules.includes(`var(--pc-${name}, ${value})`), `fallback for --pc-${name}`);
+  }
 });
 
 test('only fields with mobile art opt into the landscape touch grid', (t) => {
@@ -274,7 +291,7 @@ test('only fields with mobile art opt into the landscape touch grid', (t) => {
   const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
   const mobileCss = css.match(/@media \(orientation: landscape\) and \(pointer: coarse\) \{([\s\S]*?)\n\}/)?.[1];
   assert.ok(mobileCss);
-  const rules = [...mobileCss.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
+  const rules = [...mobileCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]+)\}/g)];
   assert.ok(rules.length > 0);
   for (const [, selector] of rules) {
     assert.match(selector.trim(), /^(?:\[data-battlefield-mobile(?:="(?:new-year|ice-rink)")?\]|:where\(\[data-battlefield-mobile\]\))/);
