@@ -76,7 +76,7 @@
 .mulligan-header h2 { color: white; font-size: clamp(1rem, 4dvh, 1.7rem); }
 .mulligan-header .selection-count { font-size: clamp(.75rem, 2.6dvh, 1.1rem); }
 .mulligan-overlay .hand-grid {
-  --mulligan-card-gap: clamp(3px, 1.2dvh, 11px);
+  --mulligan-card-gap: clamp(3px, 1.25dvh, 11px);
   container-type: size;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-rows: max-content;
@@ -96,7 +96,7 @@
 .mulligan-overlay .hand-card[aria-pressed="true"] {
   outline: 2px solid #99ffde;
   outline-offset: -3px;
-  box-shadow: 0 0 8px #9affde;
+  box-shadow: 0 0 8px #9affdb;
 }
 .mulligan-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 12px; }
 .mulligan-actions .button, .mulligan-return { padding: clamp(3px, 1.4dvh, 10px) .7rem; }
