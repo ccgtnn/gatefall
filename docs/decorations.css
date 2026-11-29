@@ -292,6 +292,8 @@
   [data-battlefield-mobile="chalkboard"] {
     --m-top: 9.1%; --m-bottom: 7.6%; --m-mid-gap: 2.7%;
     --m-left: 10.7%; --m-gap: 1.5%; --m-hand: 13%; --m-right: 15.8%;
+    --m-right-pad: 2px 2.2vw 2px .35rem;
+    --m-menu-inset: 3%;
   }
   /* Деревенский двор */
   [data-battlefield-mobile="village-yard"] {

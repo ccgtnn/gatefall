@@ -259,8 +259,8 @@ button.unit-order:not(:disabled)::before {
   }
   .field-left > .field-settings {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + .5rem);
-    left: calc(env(safe-area-inset-left, 0px) + .5rem);
+    top: calc(env(safe-area-inset-top, 0px) + var(--m-menu-inset, .5rem));
+    left: calc(env(safe-area-inset-left, 0px) + var(--m-menu-inset, .5rem));
     z-index: 2;
   }
   .field-leader {

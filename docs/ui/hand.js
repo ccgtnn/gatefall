@@ -135,7 +135,7 @@ export function mulliganScreen({ getMatch, setMatch, updateMatch, setMulliganFie
       if (focused) replacement.focus({ preventScroll: true });
       await replacing;
       if (next === getMatch() && !hasMulliganChoice(next)) void finishMulligan();
-    }, match.players.human);
+    }, match.players.human, false, { showCategory: false });
   }
 
   const confirm = button('Готово', finishMulligan, 'button primary');
@@ -168,7 +168,7 @@ export function playerHand(match, active, selectCard, isReplaying) {
         return;
       }
       selectCard(card.id);
-    }, human, available);
+    }, human, available, { showCategory: false });
     if (available) {
       node.dataset.playCard = '';
       if (card.definition.requiredRow) node.dataset.requiredRow = card.definition.requiredRow;

@@ -48,7 +48,7 @@ function factionMark(faction) {
 }
 
 export function decorateCard(node, card, player, { orderOnField = false,
-  showProvision = false, showFaction = false, fullArt = false, lazyArt = false, staticArt = false, orderReady = false, orderCooldown = 0, frame } = {}) {
+  showProvision = false, showFaction = false, showCategory = true, fullArt = false, lazyArt = false, staticArt = false, orderReady = false, orderCooldown = 0, frame } = {}) {
   const { definition } = card;
   const type = cardType(card);
   node.dataset.type = type;
@@ -66,7 +66,7 @@ export function decorateCard(node, card, player, { orderOnField = false,
   if (frame) node.dataset.cardFrame = frame;
   liveBadges(node, card, { orderOnField, showProvision, orderReady, orderCooldown });
   if (statusCount(card, 'target')) node.append(statBadge('target', 'Отмечен Целью'));
-  if (definition.categories?.length) node.append(element('span', 'card-category', definition.categories.join(' · ')));
+  if (showCategory && definition.categories?.length) node.append(element('span', 'card-category', definition.categories.join(' · ')));
   const alternateArt = definition.artStates?.[card.artState];
   const artwork = alternateArt ? { ...definition, art: alternateArt, artCrop: alternateArt } : definition;
   addCardCrop(node, artwork, { fullArt, lazyArt, staticArt });

@@ -280,6 +280,28 @@ test('desktop template variables keep the original geometry and rail padding as 
   }
 });
 
+test('chalkboard clears its wooden frame while other fields keep the default menu inset', () => {
+  const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
+  const mobileCss = css.match(/@media \(orientation: landscape\) and \(pointer: coarse\) \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(mobileCss);
+  const fieldRules = [...mobileCss.matchAll(/\[data-battlefield-mobile="([^"]+)"\]\s*\{([^}]+)\}/g)];
+  assert.ok(fieldRules.length > 1);
+  for (const [, id, declarations] of fieldRules) {
+    if (id === 'chalkboard') {
+      assert.match(declarations, /--m-right-pad: 2px 2\.2vw 2px \.35rem;/);
+      assert.match(declarations, /--m-menu-inset: 3%;/);
+    } else {
+      assert.doesNotMatch(declarations, /--m-menu-inset:/, id);
+    }
+  }
+
+  const controls = readFileSync(new URL('../../docs/field-controls.css', import.meta.url), 'utf8');
+  const settingsRule = controls.match(/\.field-left > \.field-settings\s*\{([^}]+)\}/)?.[1];
+  assert.ok(settingsRule);
+  assert.match(settingsRule, /top: calc\(env\(safe-area-inset-top, 0px\) \+ var\(--m-menu-inset, \.5rem\)\);/);
+  assert.match(settingsRule, /left: calc\(env\(safe-area-inset-left, 0px\) \+ var\(--m-menu-inset, \.5rem\)\);/);
+});
+
 test('only fields with mobile art opt into the landscape touch grid', (t) => {
   const { root, fields } = fixture(t);
   root.style.removeProperty = (key) => { delete root.style[key]; };

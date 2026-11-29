@@ -29,6 +29,20 @@ test('catalog and detail faces show the printed faction and keep Hound categorie
   }
 });
 
+test('match thumbnails hide category tags but keep them in aria labels and full preview', () => {
+  const thumbnail = drawable('commander', { showCategory: false });
+  assert.equal(byClass(thumbnail, 'card-category'), undefined);
+  assert.match(thumbnail.attributes['aria-label'], /Воин/);
+  assert.ok(byClass(thumbnail, 'stat-badge-power'));
+  assert.ok(byClass(thumbnail, 'stat-badge-order'));
+
+  showCard(makeCard('commander'));
+  const face = byClass(preview, 'preview-card-face');
+  assert.equal(byClass(face, 'card-category').textContent, 'Воин');
+  assert.ok(byClass(face, 'stat-badge-power'));
+  assert.ok(byClass(face, 'stat-badge-order'));
+});
+
 test('live battlefield and hand faces hide provision, while catalog and preview show it', () => {
   const field = drawable('bastion', { orderOnField: false });
   const hand = drawable('bastion');
