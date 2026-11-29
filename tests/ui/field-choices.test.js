@@ -78,6 +78,9 @@ test('choice overlay sits above the board, gives cards accessible names and ente
   assert.equal(overlay.querySelector('.deck-choice-name'), null);
   assert.equal(overlay.querySelector('[data-choice-card="offer-0"]').getAttribute('aria-label'), 'Карта 0');
   assert.equal(overlay.querySelector('.deck-choice-text').textContent, 'Способность 0');
+  const thumbnails = overlay.querySelectorAll('.hand-card');
+  assert.ok(thumbnails.length > 0);
+  for (const thumbnail of thumbnails) assert.equal(thumbnail.querySelector('.card-category'), null);
   assert.ok(overlay.classList.contains('choice-enter'));
   assert.ok(!battlefield().querySelector('.choice-overlay').classList.contains('choice-enter'));
   match.pending = { ...match.pending };
@@ -99,10 +102,32 @@ test('whole-deck choices put eligible cards first and preview the full text unde
   assert.equal(cards[2].getAttribute('aria-disabled'), 'true');
   cards[2].dispatchEvent(new Event('focus'));
   assert.equal(overlay.querySelector('.choice-detail').querySelector('p').textContent, 'Способность 0');
+  assert.equal(overlay.querySelector('.choice-detail-art').querySelector('.card-category'), null);
   click(cards[2]);
   assert.deepEqual(actions, []);
   click(cards[1]);
   assert.deepEqual(actions, [{ type: 'target', cardId: 'offer-5' }]);
+});
+
+test('battlefield rows and the player hand hide category tags without removing badges or accessible categories', () => {
+  const match = fixture();
+  match.pending = null;
+  const definition = findCardDefinition('commander');
+  match.players.human.board.surface = [createCard('field-commander', definition)];
+  match.players.human.hand = [createCard('hand-commander', definition)];
+  const battlefield = createBattlefield({
+    getMatch: () => match, isReplaying: () => false, getSelectedCardId: () => undefined,
+    humanCanAct: () => false, settingsButton: () => new TestNode('button'), getLeagueOpponent: () => undefined,
+  });
+  const game = battlefield();
+  const faces = [game.querySelector('.unit-face'), game.querySelector('.battle-hand').querySelector('.hand-card')];
+  for (const face of faces) {
+    assert.ok(face);
+    assert.equal(face.querySelector('.card-category'), null);
+    assert.match(face.getAttribute('aria-label'), /Воин/);
+    assert.ok(face.querySelector('.stat-badge-power'));
+  }
+  assert.ok(faces[1].querySelector('.stat-badge-order'));
 });
 
 test('cancel is conditional and hand is a read-only strip that can be toggled', () => {
