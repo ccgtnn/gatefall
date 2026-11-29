@@ -99,6 +99,10 @@ body:has(#app[data-animation-speed="fast"]) { --pack-pace: .48; }
   z-index: 6;
   inset-block-start: calc(var(--resource-top) + var(--resource-frame));
   inset-inline-start: var(--resource-left);
+  backdrop-filter: blur(4px);
+}
+.section-back, .section-back:hover {
+  background: linear-gradient(160deg, rgb(37 57 77 / 55%), rgb(17 30 43 / 55%));
 }
 body:has(.reward-book[open]:not(.sandbox-inline-dialog)) { overflow: hidden; }
 .economy-content { display: grid; gap: 1rem; }
@@ -298,20 +302,24 @@ body:has(.reward-book[open]:not(.sandbox-inline-dialog)) { overflow: hidden; }
 @media (orientation: landscape) and (pointer: coarse) {
   .faction-section-header > .section-back,
   .faction-section-header > .resource-bar { position: static; }
-  .faction-section-header > .resource-bar {
+  /* All destinations share this compact wallet, independent of their headers. */
+  .resource-bar {
     --resource-control-size: 2.25rem;
-    flex: none;
-    margin-inline-start: auto;
-    gap: min(.16rem, var(--header-gap));
+    --resource-compact-gap: clamp(0rem, calc(3vw - 1.1rem), .65rem);
+    gap: min(.16rem, var(--resource-compact-gap));
     white-space: nowrap;
   }
-  .faction-section-header .resource-button,
-  .faction-section-header #start-settings {
-    gap: min(.24rem, var(--header-gap));
-    padding: .22rem clamp(.12rem, var(--header-gap), .38rem);
+  .resource-bar .resource-button,
+  .resource-bar #start-settings {
+    gap: min(.24rem, var(--resource-compact-gap));
+    padding: .22rem clamp(.12rem, var(--resource-compact-gap), .38rem);
     font-size: .82rem;
   }
-  .faction-section-header .resource-button > svg { width: 1.1rem; height: 1.1rem; }
+  .resource-bar .resource-button > svg { width: 1.1rem; height: 1.1rem; }
+  .faction-section-header > .resource-bar {
+    flex: none;
+    margin-inline-start: auto;
+  }
 }
 body:has(#app[data-reduced-motion="true"]) .booster-stage.is-opening .booster-burst { display: none; }
 body:has(#app[data-reduced-motion="true"]) .booster-card-slot { animation: none; }
