@@ -38,15 +38,15 @@ const battlefields = [
   { id: 'standard', name: 'Стандартное поле', art: 'home-nebula.webp' },
   { id: 'wood', name: 'Деревянная доска', art: 'battlefield-wood.webp' },
   { id: 'metal', name: 'Тактический стол', art: 'battlefield-metal.webp' },
-  { id: 'bridge', name: 'Мостик флагмана', art: 'battlefield-bridge.webp' },
+  { id: 'bridge', name: 'Мостик флагмана', art: 'battlefield-bridge.webp', mobileArt: 'battlefield-bridge-mobile.webp' },
   // 'new-year' keeps its id so a saved choice survives; the Winter Forest replaced the old New Year table.
   { id: 'new-year', name: 'Зимний лес', art: 'battlefield-winter-forest.webp', layout: 'template', mobileArt: 'battlefield-winter-forest-mobile.webp' },
   { id: 'heart-of-growth', name: 'Сердце Поросли', art: 'battlefield-heart-of-growth.webp' },
-  { id: 'fireplace', name: 'Вечер у камина', art: 'battlefield-fireplace.webp', layout: 'template' },
-  { id: 'village-yard', name: 'Деревенский двор', art: 'battlefield-village-yard.webp', layout: 'template' },
-  { id: 'chalkboard', name: 'Школьная доска', art: 'battlefield-chalkboard.webp', layout: 'template' },
+  { id: 'fireplace', name: 'Вечер у камина', art: 'battlefield-fireplace.webp', layout: 'template', mobileArt: 'battlefield-fireplace-mobile.webp' },
+  { id: 'village-yard', name: 'Деревенский двор', art: 'battlefield-village-yard.webp', layout: 'template', mobileArt: 'battlefield-village-yard-mobile.webp' },
+  { id: 'chalkboard', name: 'Школьная доска', art: 'battlefield-chalkboard.webp', layout: 'template', mobileArt: 'battlefield-chalkboard-mobile.webp' },
   { id: 'ice-rink', name: 'Ночной каток', art: 'battlefield-ice-rink.webp', layout: 'template', mobileArt: 'battlefield-ice-rink-mobile.webp' },
-  { id: 'to-the-stars', name: 'К звёздам!', art: 'battlefield-to-the-stars.webp', layout: 'template' },
+  { id: 'to-the-stars', name: 'К звёздам!', art: 'battlefield-to-the-stars.webp', layout: 'template', mobileArt: 'battlefield-to-the-stars-mobile.webp' },
   // Fields from the Reward Book open after purchase.
   ...REWARD_SECTIONS.flatMap(({ chapters }) => chapters.flatMap(({ nodes }) => nodes))
     .filter(({ kind }) => kind === 'battlefield')

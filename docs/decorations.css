@@ -283,6 +283,31 @@
     --m-left-pad: 2px;
     --m-right-pad: 2px clamp(.35rem, 1vw, .75rem);
   }
+  /* К звёздам! */
+  [data-battlefield-mobile="to-the-stars"] {
+    --m-top: 8%; --m-bottom: 6.9%; --m-mid-gap: 4%;
+    --m-left: 13.3%; --m-gap: 2.9%; --m-hand: 17%; --m-right: 12.4%;
+  }
+  /* Школьная доска */
+  [data-battlefield-mobile="chalkboard"] {
+    --m-top: 9.1%; --m-bottom: 7.6%; --m-mid-gap: 2.7%;
+    --m-left: 10.7%; --m-gap: 1.5%; --m-hand: 13%; --m-right: 15.8%;
+  }
+  /* Деревенский двор */
+  [data-battlefield-mobile="village-yard"] {
+    --m-top: 9.6%; --m-bottom: 8.5%; --m-mid-gap: 3.5%;
+    --m-left: 10.9%; --m-gap: 2.5%; --m-hand: 17.7%; --m-right: 10.9%;
+  }
+  /* Вечер у камина */
+  [data-battlefield-mobile="fireplace"] {
+    --m-top: 9.6%; --m-bottom: 8.1%; --m-mid-gap: 2.3%;
+    --m-left: 12.1%; --m-gap: 1.2%; --m-hand: 15.8%; --m-right: 12%;
+  }
+  /* Мостик флагмана */
+  [data-battlefield-mobile="bridge"] {
+    --m-top: 9.6%; --m-bottom: 8.5%; --m-mid-gap: 2.7%;
+    --m-left: 15.9%; --m-gap: 1.1%; --m-hand: 17.3%; --m-right: 14.4%;
+  }
   [data-battlefield-mobile] .match-board {
     grid-template:
       ". . . . ." var(--m-top)
