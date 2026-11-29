@@ -155,6 +155,9 @@ const prepareRewardBook = prepareLazySection(rewardBook.dialog, rewardBook.shell
 });
 
 const catalog = economyDialog('card-collection', 'Все карты');
+const catalogHeader = element('div', 'faction-section-header');
+catalogHeader.append(catalog.dialog.querySelector('.section-back'));
+catalog.body.prepend(catalogHeader);
 catalog.dialog.addEventListener('toggle', () => {
   app.classList.toggle('is-catalog', catalog.dialog.open);
   if (catalog.dialog.open) resumeCardVideos(catalog.body);
@@ -162,15 +165,15 @@ catalog.dialog.addEventListener('toggle', () => {
 const prepareCatalog = prepareLazySection(catalog.dialog, catalog.body, async () => {
   const { catalogScreen } = await import('./ui/catalog-screen.js');
   return () => {
-    const { panel, refresh } = catalogScreen(progress, () => catalog.dialog.open);
+    const { panel, refresh } = catalogScreen(progress, () => catalog.dialog.open, catalogHeader);
     catalog.body.append(panel);
     return refresh;
   };
 });
-const openResources = createResourceBar(app.querySelector('.masthead'), document.querySelector('#start-settings'), progress, {
+const { show: openResources, setHome: setResourceHome } = createResourceBar(app.querySelector('.masthead'), document.querySelector('#start-settings'), progress, {
   keys: { ...rewardBook, prepare: prepareRewardBook },
   gold: createBoosterShop(progress, () => openResources('packCount')),
-  essence: { ...catalog, prepare: prepareCatalog },
+  essence: { ...catalog, header: catalogHeader, prepare: prepareCatalog },
   packCount: createBoosterOpening(progress, () => openResources('gold')),
 });
 progress.subscribe(() => emit('collection-change'));
@@ -373,6 +376,7 @@ function render(options) {
       window.location.reload();
     }));
     screen.replaceChildren(panel);
+    setResourceHome();
   }
 }
 
@@ -468,6 +472,7 @@ function renderScreen({ deckListNotice } = {}) {
   app.classList.toggle('is-all-decks', content.classList.contains('all-decks'));
   if (app.classList.contains('in-match')) keepCardVideos(screen, content);
   screen.replaceChildren(content);
+  setResourceHome(content.querySelector('.faction-section-header') ?? undefined);
   if (app.classList.contains('in-match')) resumeCardVideos(content);
   rewardReveal.refresh();
   menu.refresh(match, replaying);

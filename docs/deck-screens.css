@@ -30,6 +30,8 @@ dialog:has(.card-catalog)::backdrop {
 .card-catalog { display: grid; gap: .85rem; }
 .catalog-heading { display: flex; align-items: center; gap: .85rem; }
 .faction-filters { display: flex; flex-wrap: wrap; gap: .6rem; }
+.faction-section-header { display: grid; }
+.faction-section-header > .faction-filters { justify-content: center; }
 [data-faction="flawless"] { --faction-edge: #e8c87f; }
 [data-faction="captains"] {
   --faction-edge: #e1a289;
@@ -80,6 +82,34 @@ dialog:has(.card-catalog)::backdrop {
 }
 @media (max-width: 600px) {
   .faction-filter > svg { width: 2.1rem; height: 2.1rem; }
+}
+@media (orientation: landscape) and (pointer: coarse) {
+  .faction-section-header {
+    --header-gap: clamp(0rem, calc(3vw - 1.1rem), .65rem);
+    position: fixed;
+    z-index: 6;
+    inset-block-start: var(--resource-top);
+    inset-inline: var(--resource-left) var(--resource-right);
+    display: flex;
+    align-items: center;
+    gap: var(--header-gap);
+  }
+  .faction-section-header > .faction-filters {
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: min(.4rem, var(--header-gap));
+  }
+  .faction-section-header .faction-filter {
+    flex: 0 1 1.9rem;
+    min-width: 0;
+  }
+  .faction-section-header .faction-filter > svg {
+    width: 1.9rem;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .faction-filter, .faction-filter > svg { transition: none; }
@@ -153,15 +183,7 @@ dialog:has(.card-catalog)::backdrop {
 }
 .deck-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
 .deck-toolbar h2 { margin-inline-end: auto; }
-.all-decks-toolbar { flex-wrap: nowrap; align-items: start; }
-.deck-toolbar-controls {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .4rem;
-  min-width: 0;
-}
+.all-decks-toolbar { flex-wrap: nowrap; }
 .deck-transfer-menu { position: relative; flex: none; z-index: 4; }
 
 .deck-list-group { display: grid; gap: .5rem; }

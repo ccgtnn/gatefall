@@ -278,16 +278,14 @@ test('the deck toolbar puts transfers in a keyboard-friendly menu', (t) => {
   }, () => ({ owned: {} }), scope.signal);
   const screen = render([]);
   const toolbar = byClass(screen, 'all-decks-toolbar');
-  const controls = byClass(toolbar, 'deck-toolbar-controls');
   const root = byClass(toolbar, 'deck-transfer-menu');
   const menu = byClass(root, 'deck-card-menu-popover');
   const trigger = byClass(root, 'deck-card-menu-trigger');
   const importButton = menuButton(menu, 'Импорт JSON');
   const exportLabel = 'Экспорт всех своих колод';
   const dialog = tree(screen).find((node) => node.tag === 'dialog');
-  assert.ok(menuButton(controls, 'Новая колода'));
-  assert.equal(menuButton(controls, 'Импорт JSON'), undefined);
-  assert.equal(menuButton(controls, exportLabel), undefined);
+  assert.equal(toolbar.children[0], menuButton(toolbar, 'Новая колода'));
+  assert.equal(toolbar.children[1], root);
   assert.equal(trigger.getAttribute('aria-label'), 'Ещё');
   assert.equal(trigger.getAttribute('aria-haspopup'), 'menu');
   assert.equal(menu.getAttribute('role'), 'menu');

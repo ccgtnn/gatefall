@@ -224,10 +224,10 @@ export function deckListScreen(phaseLabel, decks, stats, actions, inventory, sig
   const status = element('p', 'deck-save-status', actions.notice);
   status.setAttribute('role', 'status');
   const dialog = deckImportDialog((text) => actions.importJson(text, inventory().owned), actions.onImported);
-  const controls = element('div', 'deck-toolbar-controls');
-  controls.append(filters, button('Новая колода', actions.create, 'button primary'));
-  toolbar.append(controls, deckTransferMenu(decks, dialog, signal));
-  screen.append(sectionBack(actions.back), toolbar, status, dialog);
+  const header = element('div', 'faction-section-header');
+  header.append(sectionBack(actions.back), filters);
+  toolbar.append(button('Новая колода', actions.create, 'button primary'), deckTransferMenu(decks, dialog, signal));
+  screen.append(header, toolbar, status, dialog);
   let faction = '';
   let primaryId = actions.primary?.(inventory().owned)?.id ?? '';
   const definitions = [
