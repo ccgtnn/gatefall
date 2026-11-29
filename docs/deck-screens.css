@@ -197,7 +197,6 @@ dialog:has(.card-catalog)::backdrop {
 .deck-card-menu-trigger { min-width: 1.9rem; min-height: 1.9rem; padding: .15rem; }
 .deck-card-menu-popover {
   position: absolute;
-  z-index: 4;
   inset-block-start: calc(100% + .25rem);
   inset-inline-end: 0;
   display: grid;
