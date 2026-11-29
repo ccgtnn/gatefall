@@ -284,8 +284,13 @@ test('only fields with mobile art opt into the landscape touch grid', (t) => {
   const { root, fields } = fixture(t);
   root.style.removeProperty = (key) => { delete root.style[key]; };
   const mobileFields = new Map([
+    ['bridge', 'battlefield-bridge-mobile.webp'],
     ['new-year', 'battlefield-winter-forest-mobile.webp'],
+    ['fireplace', 'battlefield-fireplace-mobile.webp'],
+    ['village-yard', 'battlefield-village-yard-mobile.webp'],
+    ['chalkboard', 'battlefield-chalkboard-mobile.webp'],
     ['ice-rink', 'battlefield-ice-rink-mobile.webp'],
+    ['to-the-stars', 'battlefield-to-the-stars-mobile.webp'],
   ]);
   assert.deepEqual(fields.choices().filter(({ mobileArt }) => mobileArt).map(({ id }) => id), [...mobileFields.keys()]);
   const css = readFileSync(new URL('../../docs/decorations.css', import.meta.url), 'utf8');
@@ -294,7 +299,7 @@ test('only fields with mobile art opt into the landscape touch grid', (t) => {
   const rules = [...mobileCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]+)\}/g)];
   assert.ok(rules.length > 0);
   for (const [, selector] of rules) {
-    assert.match(selector.trim(), /^(?:\[data-battlefield-mobile(?:="(?:new-year|ice-rink)")?\]|:where\(\[data-battlefield-mobile\]\))/);
+    assert.match(selector.trim(), /^(?:\[data-battlefield-mobile(?:="(?:bridge|new-year|fireplace|village-yard|chalkboard|ice-rink|to-the-stars)")?\]|:where\(\[data-battlefield-mobile\]\))/);
   }
   assert.match(mobileCss, /\[data-battlefield-mobile\] \.match-board \{[^}]+var\(--m-art\)/);
 
@@ -303,7 +308,7 @@ test('only fields with mobile art opt into the landscape touch grid', (t) => {
     if (!mobileArt) continue;
     const file = readFileSync(new URL('../../docs/art/' + mobileArt, import.meta.url));
     assert.equal(file.toString('ascii', 8, 12), 'WEBP', mobileArt);
-    assert.ok(mobileCss.includes(`[data-battlefield-mobile="${id}"]`));
+    assert.match(mobileCss, new RegExp(`\\[data-battlefield-mobile="${id}"\\] \\{[^}]+--m-top:`), id);
     assert.equal(fields.select(id), true);
     assert.equal(root.dataset.battlefieldMobile, id);
     assert.equal(root.style['--m-art'], `url("./art/${mobileArt}")`);
