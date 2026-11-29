@@ -1,3 +1,5 @@
+import { SPACESHIPS, shipCapacity } from './spaceships.js';
+
 // Plot order is also the drawing order, from farthest to nearest.
 export const BASE_PLOTS = Object.freeze(['1', '2', '3', '4', '5', '6']);
 export const MATERIALS = Object.freeze({
@@ -9,6 +11,7 @@ const LEGACY_MATERIALS = Object.freeze({ steel: 200, energyCells: 100, gateShard
 export const STARTING_MATERIALS = Object.freeze({ steel: 0, energyCells: 0, gateShards: 0 });
 export const MAX_BUILDING_LEVEL = 5;
 export const BUILDINGS = Object.freeze({
+  spaceport: { name: 'Космопорт', artPath: 'building-spaceport.webp', cost: SPACESHIPS.spaceportPrices[0], prices: SPACESHIPS.spaceportPrices, effect: (level) => `Мест для кораблей: ${shipCapacity(level)}` },
   outpost: { name: 'Форпост', art: 'outpost', cost: { gold: 500, steel: 150, energyCells: 100 }, production: { keys: 1 / 8 } },
   tavern: { name: 'Таверна', plot: '5', art: 'tavern', cost: { gold: 300, steel: 150, energyCells: 50 }, effect: (level) => `Ежедневные задания · слотов: ${level}` },
   mine: { name: 'Шахта', plot: '2', art: 'mine', cost: { gold: 400, steel: 100, energyCells: 50 }, production: { steel: 20, gold: 10 } },
@@ -23,6 +26,7 @@ export function buildingSlot(kind) {
 
 export function buildingPrice(kind, level) {
   if (!Object.hasOwn(BUILDINGS, kind) || !Number.isInteger(level) || level < 1 || level > MAX_BUILDING_LEVEL) return;
+  if (BUILDINGS[kind].prices) return BUILDINGS[kind].prices[level - 1];
   const { cost } = BUILDINGS[kind];
   if (level === 1) return cost;
   const multiplier = 1.5 ** (level - 1);

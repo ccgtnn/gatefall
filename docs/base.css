@@ -159,3 +159,47 @@
 .base-production .button { justify-self: start; padding: .35rem .55rem; }
 .base-production-full { font-size: .82rem; color: #ffd58c; }
 .base-card.is-full { border-color: #e8be6c; box-shadow: 0 0 0 1px #e8be6c55; }
+
+.base-ships {
+  margin-bottom: 1rem;
+  padding: clamp(.6rem, 1.5vw, 1rem);
+  border: 1px solid #647d93;
+  border-radius: .7rem;
+  background: #101f30e8;
+}
+.ships-header { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+.ships-header .button { margin-inline-start: auto; }
+.ship-availability, .ship-status { color: #c5d9e9; font-size: .85rem; margin-top: .5rem; }
+.ship-status:empty { display: none; }
+.ships-strip { display: flex; gap: .6rem; overflow-x: auto; padding-block: .6rem; }
+.ship-tile {
+  display: grid;
+  flex: 0 0 clamp(8rem, 14vw, 12rem);
+  align-content: start;
+  gap: .3rem;
+  padding: .4rem;
+  border: 1px solid #61788f;
+  border-radius: .5rem;
+  background: #192e43;
+  color: #dceaf6;
+  font-size: .83rem;
+  text-align: start;
+}
+.ship-tile.is-ready { border-color: #ffd784; box-shadow: inset 0 0 .6rem #e6b75544; }
+.ship-picture { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 2; background: #0c1826; overflow: hidden; border-radius: .4rem; }
+.ship-picture img { position: relative; width: 100%; height: 100%; object-fit: contain; }
+.ship-placeholder { position: absolute; color: #7296b5; font-size: 3rem; }
+.ship-dialog { width: min(72rem, calc(100% - 1.5rem)); }
+.ship-dialog-content { display: grid; gap: .8rem; }
+.ship-dialog-content > .ship-picture { width: min(100%, 25rem); justify-self: center; }
+.ship-shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+.ship-offer, .ship-upgrade { display: grid; align-content: start; gap: .5rem; padding: .65rem; border: 1px solid #5b748c; border-radius: .5rem; background: #112233; }
+.ship-offer.is-unaffordable { background: #0b1623; color: #9aabba; }
+.ship-offer.is-unaffordable .ship-picture { filter: brightness(.55); }
+.ship-offer .button { justify-self: start; }
+.ship-stats { display: grid; gap: .3rem; font-size: .85rem; }
+.ship-upgrades { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .6rem; }
+@media (orientation: landscape) and (pointer: coarse) {
+  .ship-dialog { max-height: calc(100dvh - .75rem); }
+  .ship-tile { flex-basis: 9rem; }
+}

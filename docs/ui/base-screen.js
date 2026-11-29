@@ -1,3 +1,4 @@
+import { createBaseShips } from './base-ships.js';
 import { createBaseGrid } from './base-grid.js';
 import { MATERIALS } from '../game/meta/base.js';
 import { element } from './dom.js';
@@ -24,6 +25,7 @@ export function mountBaseScreen(progress, { dialog, shell }) {
 
   dialog.classList.add('base-screen-grid');
   dialog.querySelector('.section-back').after(materials);
+  const ships = createBaseShips(shell, progress, dialog);
   const grid = createBaseGrid(shell, progress, labels, materialIcon);
   let timer;
   function update() {
@@ -31,6 +33,7 @@ export function mountBaseScreen(progress, { dialog, shell }) {
     const { gold } = progress.inventory();
     updateMaterials(scene, gold);
     grid.update(scene, gold);
+    ships.update();
   }
   progress.subscribe(() => { if (dialog.open) update(); });
   dialog.addEventListener('close', () => {

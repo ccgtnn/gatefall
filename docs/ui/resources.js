@@ -17,6 +17,7 @@ const materialPaths = {
 };
 
 export function resourceLabel(key) {
+  if (key === 'cards') return 'Карта';
   const walletKey = key === 'boosters' ? 'packCount' : key;
   return (Object.hasOwn(walletResources, walletKey) && walletResources[walletKey].label) ||
     (Object.hasOwn(MATERIALS, key) && MATERIALS[key]) || key;

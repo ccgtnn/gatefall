@@ -63,11 +63,11 @@ export function createBaseGrid(shell, progress, labels, materialIcon) {
     card.dataset.building = kind;
     card.setAttribute('aria-labelledby', 'base-card-' + kind);
     const picture = element('div', 'base-card-picture');
-    if (definition.art) {
+    if (definition.art || definition.artPath) {
       const art = element('img');
       art.alt = '';
       art.width = art.height = 640;
-      art.src = assetUrl('./art/base-card-' + definition.art + '.webp');
+      art.src = assetUrl('./art/' + (definition.artPath ?? 'base-card-' + definition.art + '.webp'));
       art.addEventListener('error', () => art.remove(), { once: true });
       picture.append(art);
     }
