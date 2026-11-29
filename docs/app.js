@@ -259,9 +259,10 @@ const cancelPlacement = bindCardPlacement(screen, (cardId, row, position) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !selectedCardId || !humanCanAct() || document.querySelector('dialog[open]')) return;
+  event.preventDefault();
   selectedCardId = undefined;
   updatePlacementSelection(screen, turns.match);
-});
+}, true);
 
 function settingsButton() {
   return iconButton('⚙', 'Настройки', settings.showSettings, 'field-settings');
@@ -323,7 +324,7 @@ function makeDeck(factionId, leaderId, source) {
   editDeck({
     id, name: source ? source.name + ' (копия)' : FACTIONS[factionId].name,
     factionId, leaderId, cardIds,
-  }, skipped ? `В копию вошли доступные карты. Пропущено копий · ${skipped}.` : '');
+  }, skipped ? `В копию вошло доступных карт: ${skipped}.` : '');
 }
 
 function openDeckEditor(deck) {
