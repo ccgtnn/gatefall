@@ -186,8 +186,8 @@ test('surface Brander has same-turn Zeal, spends one charge and triggers Aggress
   assert.deepEqual(match.log.find(({ type }) => type === 'row-effect').effect, {
     type: 'firestorm', remaining: 2, attacker: 'human', sourceDefinitionId: 'brander',
   });
-  assert.equal(findUnit(match, 'brander').card.orderCharges, 0);
-  assert.deepEqual(availableOrders(nextHumanTurn(match), 'human'), []);
+  assert.equal(findUnit(match, 'brander').card.orderCharges, 1);
+  assert.equal(availableOrders(nextHumanTurn(match), 'human')[0].card.id, 'brander', 'the second charge is ready next turn');
   const orbit = step(setup('brander'), play('brander'));
   assert.deepEqual(availableOrders(nextHumanTurn(orbit), 'human'), []);
 });

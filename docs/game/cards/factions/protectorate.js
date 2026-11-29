@@ -22,11 +22,12 @@ const protectorate = [
   {
     id: 'infantry', name: 'Пехотинец линии', provision: 4, power: 3,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Воин'],
     text: 'Броня 2. При розыгрыше: дай соседям 2 брони.',
     art: 'infantry.webp',
     armor: 2,
     deploy: armorNeighbors(2),
-    keywords: ['Броня', 'Соседи'],
+    keywords: ['Воин', 'Броня', 'Соседи'],
   },
   {
     id: 'engineer', name: 'Инженер укреплений', provision: 4, power: 3,
@@ -40,6 +41,7 @@ const protectorate = [
   {
     id: 'assault', name: 'Тяжёлый штурмовик', provision: 5, power: 4,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Воин'],
     text: 'Броня 1. Поверхность: Приказ (1 заряд): нанеси 3 урона выбранному вражескому отряду. Орбита: без эффекта.',
     art: 'assault.webp', artCrop: 'assault-crop.webp',
     armor: 1,
@@ -48,7 +50,7 @@ const protectorate = [
     order: { charges: 1, sourceRow: 'surface', ...ability([action('damage', chosen('enemy'), 3)], [
       choice('enemy', enemies, 'Выбери вражеский отряд для 3 урона.', { kind: 'damage', amount: 3 }),
     ]) },
-    keywords: ['Броня', 'Приказ', 'Заряды', 'Урон'],
+    keywords: ['Воин', 'Броня', 'Приказ', 'Заряды', 'Урон'],
   },
   {
     id: 'orbital-shield', name: 'Орбитальный щит', provision: 6, power: 4,
@@ -63,24 +65,27 @@ const protectorate = [
   {
     id: 'standard', name: 'Знаменосец', provision: 4, power: 3,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Воин'],
     text: 'При розыгрыше: усиль бронированных соседей на 2.',
     art: 'standard.webp',
     aiHints: { placement: 'armored-neighbors' },
     deploy: ability([action('boost', { ...adjacent, armorAtLeast: 1 }, 2)]),
-    keywords: ['Усиление', 'Броня', 'Соседи'],
+    keywords: ['Воин', 'Усиление', 'Броня', 'Соседи'],
   },
   {
     id: 'warden', name: 'Страж врат', provision: 5, power: 5,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Воин'],
     text: 'Броня 3. Неподвижность.',
     art: 'warden.webp',
     armor: 3,
     immovable: true,
-    keywords: ['Броня', 'Неподвижность'],
+    keywords: ['Воин', 'Броня', 'Неподвижность'],
   },
   {
     id: 'anvil', name: 'Таран «Наковальня»', provision: 8, power: 4,
     type: 'unit', rarity: 'epic', faction: 'protectorate',
+    categories: ['Бронетехника'],
     text: 'При розыгрыше: сними всю броню с выбранного своего отряда и нанеси столько же урона выбранному вражескому отряду.',
     art: 'anvil.webp',
     artCrop: 'anvil-crop.webp',
@@ -91,7 +96,7 @@ const protectorate = [
       choice('payer', { ...allies, armorAtLeast: 1 }, 'Выбери свою карту, с которой снять всю броню.', { kind: 'spend-armor' }),
       enemyChoice({ stat: 'armor', ref: 'payer' }),
     ]),
-    keywords: ['Броня', 'Урон'],
+    keywords: ['Бронетехника', 'Броня', 'Урон'],
   },
   {
     id: 'smelter', name: 'Переплавщик', provision: 5, power: 2,
@@ -124,11 +129,12 @@ const protectorate = [
   {
     id: 'colonel', name: 'Октавиан Рейн', provision: 10, power: 5,
     type: 'unit', rarity: 'gold', faction: 'protectorate',
+    categories: ['Командор'],
     text: 'При розыгрыше: удвой броню своих отрядов в этом ряду.',
     art: 'colonel.webp',
     aiHints: { placement: 'armored-neighbors' },
     deploy: ability([action('armor', allyRow, { stat: 'armor' })]),
-    keywords: ['Броня'],
+    keywords: ['Командор', 'Броня'],
   },
   {
     id: 'bastion', name: 'Бастион «Рубеж»', provision: 11, power: 7,
@@ -142,6 +148,7 @@ const protectorate = [
   {
     id: 'commander', name: 'Кассия Фульмина', provision: 8, power: 5,
     type: 'unit', rarity: 'epic', faction: 'protectorate',
+    categories: ['Воин'],
     text: 'Приказ: сними 2 брони с выбранного своего отряда и нанеси 3 урона выбранному вражескому отряду. Перезарядка: 2 хода.',
     art: 'commander.webp',
     order: {
@@ -152,7 +159,7 @@ const protectorate = [
       ]),
       ...ability([action('damage', chosen('enemy'), 3)], [enemyChoice(3)]),
     },
-    keywords: ['Приказ', 'Броня', 'Урон'],
+    keywords: ['Воин', 'Приказ', 'Броня', 'Урон'],
   },
   {
     id: 'shield-overload', name: 'Перегрузка щитов', provision: 12,
@@ -201,6 +208,7 @@ const protectorateExtras = [
   {
     id: 'titus-brand', name: 'Тит Бранд', provision: 9, power: 5,
     type: 'unit', rarity: 'gold', faction: 'protectorate',
+    categories: ['Воин'],
     text: 'Приказ (1 заряд): начни Дуэль с выбранным вражеским отрядом.',
     art: 'titus-brand.webp',
     order: {
@@ -208,10 +216,10 @@ const protectorateExtras = [
       ...ability([action('duel', chosen('enemy'))],
         [choice('enemy', enemies, 'Выбери вражеский отряд для Дуэли.', { kind: 'duel' })]),
     },
-    keywords: ['Приказ', 'Заряды', 'Дуэль'],
+    keywords: ['Воин', 'Приказ', 'Заряды', 'Дуэль'],
   },
   {
-    id: 'virgil-arden', name: 'Вергилий Арден', provision: 14, power: 6,
+    id: 'virgil-arden', name: 'Вергилий Арден', provision: 12, power: 6,
     type: 'unit', rarity: 'gold', faction: 'protectorate',
     text: 'Только Поверхность. Рвение. Приказ (1 заряд): восстанови потраченный или перезаряжающийся Приказ другого своего отряда. Верни все его заряды и сделай Приказ готовым.',
     art: 'virgil-arden.webp', requiredRow: 'surface', categories: ['Командор'], zeal: true,
@@ -267,6 +275,7 @@ const protectorateExtras = [
   {
     id: 'retribution-battery', name: 'Батарея «Возмездие»', provision: 8, power: 3,
     type: 'unit', rarity: 'epic', faction: 'protectorate',
+    categories: ['Бронетехника'],
     text: 'Броня 1. Приказ: нанеси выбранному вражескому отряду 3 урона, а его соседям — по 1 урону. Перезарядка: 3 хода.',
     art: 'retribution-battery.webp', armor: 1,
     order: {
@@ -277,28 +286,30 @@ const protectorateExtras = [
         action('damage', chosen('enemy'), 3),
       ], [enemyChoice(3)]),
     },
-    keywords: ['Броня', 'Приказ', 'Перезарядка', 'Урон', 'Соседи'],
+    keywords: ['Бронетехника', 'Броня', 'Приказ', 'Перезарядка', 'Урон', 'Соседи'],
   },
   {
     id: 'unbreakable', name: 'Неуязвимые', provision: 4, power: 7,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Воин'],
     text: 'При розыгрыше: нанеси этому отряду 3 урона. В конце твоего хода: дай этому отряду 1 броню, если у него меньше 3 брони.',
     art: 'unbreakable.webp',
     aiHints: { handPotential: 5 },
     deploy: ability([action('damage', self, 3)]),
     endTurn: ability([{ ...action('armor', self, 1), max: 3 }]),
-    keywords: ['Урон', 'Броня'],
+    keywords: ['Воин', 'Урон', 'Броня'],
   },
   {
     id: 'destroyer', name: 'Разрушитель', provision: 5, power: 5,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Бронетехника'],
     text: 'Только Поверхность. Приказ: нанеси 2 урона выбранному вражескому отряду. Перезарядка: 3 хода.',
     art: 'destroyer.webp', requiredRow: 'surface',
     order: {
       cooldown: 3,
       ...ability([action('damage', chosen('enemy'), 2)], [enemyChoice(2)]),
     },
-    keywords: ['Приказ', 'Перезарядка', 'Урон'],
+    keywords: ['Бронетехника', 'Приказ', 'Перезарядка', 'Урон'],
   },
   {
     id: 'field-medic', name: 'Полевой реаниматор', faction: 'protectorate', type: 'unit',
@@ -340,6 +351,7 @@ const protectorateExtras = [
   {
     id: 'scout-frigate', name: 'Разведфрегат', provision: 4, power: 2,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Лёгкий корабль'],
     text: 'Силовой щит. Поверхность: Рвение. Приказ: отметь вражеский отряд Целью. Перезарядка: 3 хода. Когда ты играешь Тяжёлый корабль, сократи текущую перезарядку на 1. Орбита: только Силовой щит.',
     art: 'scout-frigate.webp',
     shipClass: lightShip,
@@ -348,7 +360,7 @@ const protectorateExtras = [
     zeal: true,
     order: onRow('surface', { ...markEnemy, cooldown: 3 }),
     fieldEvents: { play: shipPlay('surface', ability([action('reduce-order-cooldown', self, 1)])) },
-    keywords: ['Цель', 'Тяжёлый корабль', 'Силовой щит', 'Рвение', 'Приказ'],
+    keywords: ['Лёгкий корабль', 'Цель', 'Тяжёлый корабль', 'Силовой щит', 'Рвение', 'Приказ'],
   },
   {
     id: 'spear-battery', name: 'Батарея «Копьё»', provision: 6,
@@ -424,10 +436,10 @@ const protectorateExtras = [
   {
     id: 'brander', name: 'Брандер', provision: 6, power: 2,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
-    text: 'Поверхность: Рвение. Приказ (1 заряд): наложи Огненный шторм на выбранный вражеский ряд на 2 хода. Орбита: без эффекта.',
+    text: 'Поверхность: Рвение. Приказ (2 заряда): наложи Огненный шторм на выбранный вражеский ряд на 2 хода. Орбита: без эффекта.',
     art: 'brander.webp', artCrop: 'brander-crop.webp',
     categories: [lightShip], shipClass: lightShip, preferredRow: 'surface', zeal: true,
-    order: { charges: 1, ...onRow('surface', firestormRow(2)) },
+    order: { charges: 2, ...onRow('surface', firestormRow(2)) },
     keywords: ['Лёгкий корабль', 'Рвение', 'Приказ', 'Заряды', 'Огненный шторм', 'Погода'],
   },
   {
@@ -449,10 +461,11 @@ const protectorateExtras = [
   {
     id: 'flame-inquisitor', name: 'Инквизитор Пламени', provision: 5, power: 2,
     type: 'unit', rarity: 'bronze', faction: 'protectorate',
+    categories: ['Инквизитор'],
     text: 'Когда Огненный шторм наносит урон вражескому отряду, Инквизитор Пламени получает столько же силы. Не больше +5 за ход.',
     art: 'flame-inquisitor.webp', artCrop: 'flame-inquisitor-crop.webp',
     firestormGrowthCap: 5,
-    keywords: ['Огненный шторм', 'Усиление'],
+    keywords: ['Инквизитор', 'Огненный шторм', 'Усиление'],
   },
   {
     id: 'assault-tank', name: 'Штурмовой танк', provision: 5, power: 3,
