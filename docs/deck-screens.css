@@ -95,6 +95,7 @@ dialog:has(.card-catalog)::backdrop {
     gap: var(--header-gap);
   }
   .faction-section-header > .faction-filters {
+    margin-inline-start: calc(1.2rem - var(--header-gap));
     min-width: 0;
     flex-wrap: nowrap;
     justify-content: flex-start;
