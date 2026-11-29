@@ -17,6 +17,7 @@ test('desktop field themes load after decorations and define defaults for the th
   const themeVariables = new Set(css.match(/--theme-[a-z-]+/g));
   for (const name of [
     '--theme-panel-bg', '--theme-panel-inset', '--theme-panel-radius', '--theme-left-panel',
+    '--theme-left-panel-gap-end', '--theme-hand-pad',
     '--theme-portrait-size', '--theme-menu-size', '--theme-menu-bg',
   ]) {
     assert.match(stars, new RegExp(`${name}:\\s*[^;\\s][^;]*;`));
