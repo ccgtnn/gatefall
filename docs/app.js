@@ -324,7 +324,7 @@ function makeDeck(factionId, leaderId, source) {
   editDeck({
     id, name: source ? source.name + ' (копия)' : FACTIONS[factionId].name,
     factionId, leaderId, cardIds,
-  }, skipped ? `В копию вошло доступных карт: ${skipped}.` : '');
+  }, skipped ? `В копию вошли доступные карты. Пропущено копий · ${skipped}.` : '');
 }
 
 function openDeckEditor(deck) {
