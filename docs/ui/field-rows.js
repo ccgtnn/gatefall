@@ -82,7 +82,7 @@ export function createFieldRows({ getSelectedCardId, humanCanAct, isReplaying, p
         if (target) playHuman({ type: 'target', cardId: card.id });
         else if (!pending && !isReplaying() && getSelectedCardId() === undefined) inspect();
       }, 'unit-face');
-      decorateCard(face, card, player, { orderOnField: Boolean(card.definition.order) });
+      decorateCard(face, card, player, { orderOnField: Boolean(card.definition.order), showCategory: false });
       if (statusCount(card, 'lock')) face.classList.add('is-locked');
       if (target) {
         face.classList.add('effect-target');

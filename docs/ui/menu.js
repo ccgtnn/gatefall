@@ -95,7 +95,7 @@ export function createMatchMenu(getMatch, showThoughts, testFeedback) {
     const ordered = player[pile].toSorted((left, right) =>
       (right.power ?? 0) - (left.power ?? 0) ||
       left.definition.name.localeCompare(right.definition.name, 'ru'));
-    cards.append(...ordered.map((card) => cardButton(card, () => showCard(card), player)));
+    cards.append(...ordered.map((card) => cardButton(card, () => showCard(card), player, false, { showCategory: false })));
     if (!ordered.length) cards.append(element('p', 'muted', pile === 'deck' ? 'Колода пуста.' : 'Сброс пуст.'));
     drawer.replaceChildren(header, cards);
   }
