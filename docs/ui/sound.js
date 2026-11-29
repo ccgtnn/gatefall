@@ -1,3 +1,4 @@
+import { assetUrl } from './asset-url.js';
 import { feedbackKind } from './card-motion-feedback.js';
 import { impactTier } from './motion-tokens.js';
 
@@ -29,6 +30,7 @@ export function createSoundEffects(initiallyEnabled, AudioContext = globalThis.A
   let volume;
   let level = initialVolume;
   const lastPlayed = new Map();
+  const buffers = new Map();
 
   function setEnabled(value) {
     enabled = value;
@@ -55,17 +57,44 @@ export function createSoundEffects(initiallyEnabled, AudioContext = globalThis.A
     }
   }
 
-  function play(event) {
+  async function loadBuffer(kind) {
+    const response = await fetch(assetUrl(`./sounds/${kind}.mp3`));
+    if (!response.ok) throw new Error(`Sound request failed: ${response.status}`);
+    return context.decodeAudioData(await response.arrayBuffer());
+  }
+
+  async function play(event) {
     if (!enabled || context?.state !== 'running') return;
     let kind = feedbackKind(event);
     if (kind === 'round-end' && event.winner === 'human') kind = 'win';
     if (kind === 'match-end') kind = 'match-' + event.result;
     if (kind === 'damage' && impactTier(event.amount) === 'heavy') kind = 'damage-heavy';
     if (!Object.hasOwn(CUES, kind)) return;
-    const { wave, notes } = CUES[kind];
     const now = context.currentTime;
     if (now - (lastPlayed.get(kind) ?? -Infinity) < .075) return;
     lastPlayed.set(kind, now);
+
+    if (!buffers.has(kind)) {
+      buffers.set(kind, loadBuffer(kind).catch(() => {
+        buffers.delete(kind);
+      }));
+    }
+    const buffer = await buffers.get(kind);
+    if (!enabled || context.state !== 'running' || lastPlayed.get(kind) !== now) return;
+    if (buffer) {
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(volume);
+      source.onended = () => source.disconnect();
+      source.start();
+    } else {
+      synthesize(kind);
+    }
+  }
+
+  function synthesize(kind) {
+    const { wave, notes } = CUES[kind];
+    const now = context.currentTime;
     for (const [pitch, endPitch, delay, duration] of notes) {
       const start = now + delay + .006;
       const end = start + duration;
@@ -90,7 +119,7 @@ export function createSoundEffects(initiallyEnabled, AudioContext = globalThis.A
 
   async function testSound() {
     await unlock();
-    play({ type: 'round-end', winner: 'human' });
+    await play({ type: 'play' });
   }
 
   return { setEnabled, setVolume, unlock, play, testSound };

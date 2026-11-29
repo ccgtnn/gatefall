@@ -71,6 +71,9 @@ test('the Pages build writes a separate copy and versions CSS and dynamic media 
   await writeFile(join(source, 'art.webp'), image);
   await writeFile(join(source, 'clip.mp4'), Buffer.from([5, 6, 7]));
   await writeFile(join(source, 'icons.svg'), '<svg/>');
+  await mkdir(join(source, 'sounds'));
+  const sound = await readFile(new URL('../../docs/sounds/play.mp3', import.meta.url));
+  await writeFile(join(source, 'sounds', 'play.mp3'), sound);
 
   await buildPages(source, output);
   assert.equal(await readFile(join(source, 'index.html'), 'utf8'), html);
@@ -81,6 +84,8 @@ test('the Pages build writes a separate copy and versions CSS and dynamic media 
   const { assetUrl } = await import(pathToFileURL(join(output, 'ui', 'asset-url.js')));
   assert.equal(css, `body { background: url(${assetUrl('./art.webp').slice(2)}); }`);
   assert.match(assetUrl('./clip.mp4'), /^\.\/clip\.mp4\?gf=[0-9a-f]{16}$/);
+  assert.match(assetUrl('./sounds/play.mp3'), /^\.\/sounds\/play\.mp3\?gf=[0-9a-f]{16}$/);
+  assert.deepEqual(await readFile(join(output, 'sounds', 'play.mp3')), sound);
   assert.match(assetUrl('./icons.svg?skin=dark#shield'), /^\.\/icons\.svg\?skin=dark&gf=[0-9a-f]{16}#shield$/);
   assert.equal(assetUrl('./missing.svg#id'), './missing.svg#id');
   assert.match(await readFile(join(output, 'app.js'), 'utf8'), /\.\/extra\.js\?gf=[0-9a-f]{16}/);
