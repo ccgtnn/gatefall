@@ -7,6 +7,24 @@ import { tributeLabel } from './field-labels.js';
 import { MOTION } from './motion-tokens.js';
 const pileLabels = { deck: 'из колоды', discard: 'из сброса', hand: 'из руки', created: 'сотворение' };
 const touchLayout = '(pointer: coarse), (hover: none), (max-height: 540px)';
+const phoneLayout = '(orientation: landscape) and (pointer: coarse)';
+
+function choiceHandIcon() {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(namespace, 'svg');
+  icon.classList.add('choice-hand-icon');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.setAttribute('fill', 'none');
+  icon.setAttribute('stroke', 'currentColor');
+  icon.setAttribute('stroke-width', '1.5');
+  icon.setAttribute('stroke-linecap', 'round');
+  icon.setAttribute('stroke-linejoin', 'round');
+  const palm = document.createElementNS(namespace, 'path');
+  palm.setAttribute('d', 'M7 11V5a1.5 1.5 0 0 1 3 0v5-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 5-3 8-7 8h-1c-2 0-3.5-1-5-3l-3-5a1.5 1.5 0 0 1 2.5-1.5L7 12');
+  icon.append(palm);
+  return icon;
+}
 
 function setFanOrigin(overlay, choices) {
   // Measure the mounted grid before painting. Layout offsets ignore the entrance transform.
@@ -53,6 +71,8 @@ export function createFieldChoices({ playHuman, canCancel = () => false, cancelT
     panel.setAttribute('aria-labelledby', 'deck-choice-title');
     panel.setAttribute('aria-describedby', 'deck-choice-subtitle');
     if (compact()) overlay.dataset.choicePhone = 'true';
+    const phone = Boolean(phoneChoice?.() || globalThis.matchMedia?.(phoneLayout).matches);
+    if (phone) overlay.dataset.choiceHand = 'always';
 
     const header = element('header', 'choice-header');
     const targetAction = getTargetAction();
@@ -70,24 +90,29 @@ export function createFieldChoices({ playHuman, canCancel = () => false, cancelT
 
     const hand = element('div', 'choice-hand');
     hand.id = 'choice-hand';
-    hand.setAttribute('aria-label', 'Карты в твоей руке');
+    hand.setAttribute('aria-label', 'Рука');
     let handBuilt = false;
     const controls = element('div', 'choice-controls');
-    const handToggle = button('Рука', () => {
-      state.handOpen = !state.handOpen;
-      updateHand();
-    });
-    handToggle.setAttribute('aria-controls', hand.id);
-    controls.append(handToggle);
+    let handToggle;
+    if (!phone) {
+      handToggle = button('Рука', () => {
+        state.handOpen = !state.handOpen;
+        updateHand();
+      });
+      handToggle.setAttribute('aria-controls', hand.id);
+      controls.append(handToggle);
+    }
     if (canCancel()) controls.append(button('Отмена', cancelTargeting));
     function updateHand() {
-      if (state.handOpen && !handBuilt) {
+      const handOpen = phone || state.handOpen;
+      if (handOpen && !handBuilt) {
         handBuilt = true;
+        if (phone) hand.append(choiceHandIcon());
         for (const card of human.hand) hand.append(cardButton(card, () => {}, human, false, { staticArt: true }));
         if (!human.hand.length) hand.append(element('p', 'muted', 'Рука пуста'));
       }
-      hand.hidden = !state.handOpen;
-      handToggle.setAttribute('aria-expanded', String(state.handOpen));
+      hand.hidden = !handOpen;
+      handToggle?.setAttribute('aria-expanded', String(handOpen));
     }
     updateHand();
     header.append(label, controls);
@@ -162,8 +187,7 @@ export function createFieldChoices({ playHuman, canCancel = () => false, cancelT
       node.setAttribute('aria-label', card.definition.name);
       node.addEventListener('pointerenter', () => focusCard(card));
       node.addEventListener('focus', () => focusCard(card));
-      entry.append(node, element('p', 'deck-choice-name', card.definition.name),
-        element('p', 'deck-choice-text', card.definition.text || 'Без эффекта.'));
+      entry.append(node, element('p', 'deck-choice-text', card.definition.text || 'Без эффекта.'));
       choices.append(entry);
       if (index === 0) focusCard(card);
     }

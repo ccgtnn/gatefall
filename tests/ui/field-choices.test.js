@@ -57,7 +57,7 @@ test('the bot and player show the same hand count format next to their decks', (
   }
 });
 
-test('choice overlay sits above the board, labels its cards and enters once per pending', () => {
+test('choice overlay sits above the board, gives cards accessible names and enters once per pending', () => {
   const match = fixture();
   let opponent;
   const battlefield = createBattlefield({
@@ -75,7 +75,8 @@ test('choice overlay sits above the board, labels its cards and enters once per 
   assert.equal(overlay.querySelector('.deck-offer').getAttribute('role'), 'dialog');
   assert.equal(overlay.querySelector('.deck-choice-cards').style.cssText, '--n:3');
   assert.equal(overlay.querySelector('.choice-subtitle').textContent, 'из колоды · 3');
-  assert.equal(overlay.querySelector('.deck-choice-name').textContent, 'Карта 0');
+  assert.equal(overlay.querySelector('.deck-choice-name'), null);
+  assert.equal(overlay.querySelector('[data-choice-card="offer-0"]').getAttribute('aria-label'), 'Карта 0');
   assert.equal(overlay.querySelector('.deck-choice-text').textContent, 'Способность 0');
   assert.ok(overlay.classList.contains('choice-enter'));
   assert.ok(!battlefield().querySelector('.choice-overlay').classList.contains('choice-enter'));
@@ -118,6 +119,8 @@ test('cancel is conditional and hand is a read-only strip that can be toggled', 
   const overlay = deckChoice(match);
   const hand = overlay.querySelector('.choice-hand');
   const toggle = namedButton(overlay, 'Рука');
+  assert.equal(hand.getAttribute('aria-label'), 'Рука');
+  assert.equal(hand.querySelector('.choice-hand-icon'), null);
   assert.equal(hand.hidden, true);
   click(toggle);
   assert.equal(hand.hidden, false);
@@ -130,6 +133,28 @@ test('cancel is conditional and hand is a read-only strip that can be toggled', 
   assert.equal(hand.hidden, true);
   click(namedButton(overlay, 'Отмена'));
   assert.equal(cancelled, 1);
+});
+
+test('phone choices keep a compact hand strip visible without a toggle', async () => {
+  const { deckChoice } = createFieldChoices({ phoneChoice: () => true, playHuman: () => {} });
+  const match = fixture();
+  const overlay = deckChoice(match);
+  const hand = overlay.querySelector('.choice-hand');
+  assert.equal(namedButton(overlay, 'Рука'), undefined);
+  assert.equal(hand.hidden, false);
+  assert.equal(hand.getAttribute('aria-label'), 'Рука');
+  const icon = hand.querySelector('.choice-hand-icon');
+  assert.ok(icon);
+  assert.equal(hand.children[0], icon);
+  assert.equal(icon.getAttribute('aria-hidden'), 'true');
+  assert.equal(icon.getAttribute('stroke'), 'currentColor');
+  const cards = hand.querySelectorAll('.hand-card');
+  assert.deepEqual(cards.map(({ dataset }) => dataset.cardId), match.players.human.hand.map(({ id }) => id));
+
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../docs/field-effects.css', import.meta.url), 'utf8');
+  assert.match(css, /\.choice-hand-icon \{[^}]*height: 1\.7rem;/);
+  assert.match(css, /\.choice-overlay\[data-choice-hand="always"\] \.choice-hand \.hand-card \{[^}]*min-height: 0;[^}]*width: 3\.4rem;[^}]*flex-basis: 3\.4rem;/);
 });
 
 test('dense touch offers confirm by second tap or button and three-card offers stay single-tap', () => {
