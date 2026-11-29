@@ -229,6 +229,31 @@ function status(match, job, step, random) {
   match.effects.unshift(...reactions);
 }
 
+function duel(match, job, step) {
+  const source = findUnit(match, job.sourceId);
+  const target = job.duel ? findUnit(match, job.duel.targetId) : targets(match, job, step.target)[0];
+  if (!source || !target || source.side === target.side || !isUnit(source.card) || !isUnit(target.card) ||
+      !(source.card.power > 0 && target.card.power > 0)) {
+    delete job.duel;
+    return;
+  }
+
+  const counterattack = job.duel?.counterattack ?? false;
+  const [attacker, defender] = counterattack ? [target, source] : [source, target];
+  const amount = attacker.card.power;
+  const armorBlocked = !statusCount(defender.card, 'shield') && (defender.card.armor ?? 0) >= amount;
+  if (counterattack && job.duel.armorBlocked && armorBlocked) {
+    delete job.duel;
+    job.index += 1;
+  } else {
+    job.duel = { targetId: target.card.id, counterattack: !counterattack, armorBlocked };
+  }
+  // Damage and armor reactions resolve before either unit strikes again.
+  match.effects.unshift(job);
+  damage(match, defender, amount, attacker.card.definition.id, { attacker: attacker.side });
+  return SCHEDULED;
+}
+
 function damageTarget(match, job, step, target) {
   const amount = valueOf(match, job, step.amount, target);
   const overflow = step.slay ? damageOverflow(target.card, amount) : 0;
@@ -278,6 +303,7 @@ export const effectOperations = Object.freeze({
   discard: eachTarget((match, job, _step, target) => removeUnit(match, target, 'discard', undefined, { sourceDefinitionId: job.causeDefinitionId })),
   status,
   damage: eachTarget(damageTarget),
+  duel,
   'base-power': applyAmount(changeBasePower),
   heal: applyAmount(heal),
   weaken: applyAmount(weaken),

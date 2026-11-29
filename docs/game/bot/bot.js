@@ -1,3 +1,4 @@
+import { bestDuelTarget, usefulDuelOrder } from './bot-duel.js';
 import { handCount } from './bot-hand.js';
 import { ROWS } from '../shared/card-metadata.js';
 import { cardType, findUnit, isUnit, neighbors, placementSide, restoreCard, statusCount, units } from '../engine/board.js';
@@ -149,6 +150,7 @@ function bestTarget(candidates, priority) {
 
 export function pickBotTarget(match) {
   const { kind, amount, amounts, armorStrip, options, preferHigherAmount, scatter } = match.pending;
+  if (kind === 'duel') return bestDuelTarget(match).action;
   const player = match.players[match.pending.side];
   if (kind === 'armor-row') {
     const row = bestTarget(options, (row) => rowArmor(player, row) + player.board[row]
@@ -268,7 +270,7 @@ function easyTurn(match) {
   const weatherOrder = immediateWeatherOrder(match, 'bot', orders);
   if (weatherOrder) return { type: 'order', cardId: weatherOrder.card.id };
   const order = orders.find((unit) => !unit.card.definition.aiHints?.useOrderWhenReady && usefulWeatherOrder(match, 'bot', unit) &&
-    !holdsStratagem(match, 'bot', unit.card));
+    !holdsStratagem(match, 'bot', unit.card) && usefulDuelOrder(match, 'bot', unit));
   const alreadyWon = view.opponentPassed && view.score > view.opponentScore;
   if (!alreadyWon) {
     if (order) {

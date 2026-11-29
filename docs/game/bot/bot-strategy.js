@@ -1,3 +1,4 @@
+import { bestDuelTarget, usefulDuelOrder } from './bot-duel.js';
 import { handCount } from './bot-hand.js';
 import { canUseBotLeader, leaderTargetPriority, offeringPriority, replacementVictims, leaderBeforeReplacement } from './bot-leaders.js';
 import { cardPotential, evaluateBreakdown, evaluatePosition, positionStrength } from './bot-evaluation.js';
@@ -114,7 +115,7 @@ export function stratagemBeforePass(state, side, action) {
 function abilities(state, side) {
   /** @type {import('../../../types/contracts').Action[]} */
   const actions = availableOrders(state, side).filter((unit) => usefulWeatherOrder(state, side, unit) &&
-    !holdsStratagem(state, side, unit.card)).map(({ card }) => ({ type: 'order', cardId: card.id }));
+    !holdsStratagem(state, side, unit.card) && usefulDuelOrder(state, side, unit)).map(({ card }) => ({ type: 'order', cardId: card.id }));
   actions.push(...availableFees(state, side).map(({ card }) => ({ type: /** @type {const} */ ('fee'), cardId: card.id })));
   if (canUseBotLeader(state, side)) actions.push({ type: 'leader' });
   return actions;
@@ -136,6 +137,7 @@ function targetPriority(state) {
 
 function choices(state, all = false) {
   const { kind, options: legal, side, cardId, cards, pile = 'deck' } = state.pending;
+  if (kind === 'duel') return [bestDuelTarget(state).action];
   if (kind === 'tribute') return tributeOptions(state).slice(0, all ? Infinity : 3).map(({ cardId }) => ({ type: 'target', cardId }));
   const allies = kind === 'transform' ? legal.filter((id) => findUnit(state, id)?.side === side) : [];
   const victims = kind === 'consume' ? replacementVictims(state.pending.job?.ability, legal.map((id) => findUnit(state, id))) : [];
@@ -276,7 +278,7 @@ function evaluateAction(state, side, action, search) {
       if (!actions.length && canPass(next, side)) actions.push(PASS);
       if (move.type === 'fee') {
         const ready = availableOrders(next, side).find(({ card }) => card.id === move.cardId);
-        if (ready) actions.unshift({ type: 'order', cardId: move.cardId });
+        if (ready && usefulDuelOrder(next, side, ready)) actions.unshift({ type: 'order', cardId: move.cardId });
       }
     }
 
@@ -451,6 +453,9 @@ function forecast(match, ranked, level, search, options) {
 }
 
 export function chooseStrategicTarget(match, level, options) {
+  if (match.pending.kind === 'duel') {
+    return report(options, bestDuelTarget(match).action, 'Сравниваю результаты дуэли для всех целей.');
+  }
   const state = publicMatch(match, level.knowsDeckList);
   const limit = searchLimit(options.random);
   const search = { ...limit(level.budgetMs), pickTarget: options.pickTarget };
