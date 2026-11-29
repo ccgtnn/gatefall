@@ -36,11 +36,14 @@ test('categories cover the existing Growth pool and identify the Void neutrals',
   assert.deepEqual(categories.undefined.filter((card) => !card.scenario).map(({ id }) => id).sort(),
     ['genome-keeper', 'infected-carcass']);
   assert.deepEqual(FACTIONS.protectorate.pool.filter((card) => card.categories).map(({ id, categories }) => [id, categories]),
-    [['virgil-arden', ['Командор']], ['punisher', ['Тяжёлый корабль']], ['spearhead', ['Лёгкий корабль']],
-      ['imperial-golem', ['Голем']], ['aggressor', ['Тяжёлый корабль']],
-      ['aurelian', ['Тяжёлый корабль']], ['tiberius', ['Тяжёлый корабль']],
-      ['emperors-hand', ['Тяжёлый корабль']], ['brander', ['Лёгкий корабль']],
-      ['gonets', ['Лёгкий корабль']], ['assault-tank', ['Бронетехника']]]);
+    [['infantry', ['Воин']], ['assault', ['Воин']], ['standard', ['Воин']], ['warden', ['Воин']],
+      ['anvil', ['Бронетехника']], ['colonel', ['Командор']], ['commander', ['Воин']], ['titus-brand', ['Воин']],
+      ['virgil-arden', ['Командор']], ['punisher', ['Тяжёлый корабль']], ['spearhead', ['Лёгкий корабль']],
+      ['retribution-battery', ['Бронетехника']], ['unbreakable', ['Воин']], ['destroyer', ['Бронетехника']],
+      ['imperial-golem', ['Голем']], ['scout-frigate', ['Лёгкий корабль']], ['aggressor', ['Тяжёлый корабль']],
+      ['aurelian', ['Тяжёлый корабль']], ['tiberius', ['Тяжёлый корабль']], ['emperors-hand', ['Тяжёлый корабль']],
+      ['brander', ['Лёгкий корабль']], ['gonets', ['Лёгкий корабль']], ['flame-inquisitor', ['Инквизитор']],
+      ['assault-tank', ['Бронетехника']]]);
   assert.deepEqual([...NEUTRAL_CARDS, SHADOW].filter((card) => card.categories?.includes('Пустота')).map(({ id, categories }) => [id, categories]),
     [['falura', ['Пустота']], ['shadow', ['Пустота']]]);
 });

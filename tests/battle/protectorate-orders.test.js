@@ -34,7 +34,7 @@ function setup(side = 'human') {
 
 test('the four cards enter the catalog and Protectorate booster pool with their art, outside starter decks and presets', () => {
   for (const [id, type, rarity, provision, power] of [
-    ['virgil-arden', 'unit', 'gold', 14, 6],
+    ['virgil-arden', 'unit', 'gold', 12, 6],
     ['punisher', 'unit', 'epic', 10, 5],
     ['battle-standard', 'artifact', 'epic', 7, undefined],
     ['spearhead', 'unit', 'epic', 7, 4],
