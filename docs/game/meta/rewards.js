@@ -3,6 +3,8 @@
 /** @typedef {import('../../../types/contracts').Progress} Progress */
 /** @typedef {import('../../../types/contracts').ProgressOptions} ProgressOptions */
 
+import { readFleet, advanceShips } from './spaceships.js';
+import { createSpaceshipActions } from './spaceship-actions.js';
 import { rankRewards, RECENT_MATCH_IDS, syncRanks } from './ranks.js';
 import { advanceTavern, questComplete, replaceTavernQuest, syncTavern, TAVERN_QUEST_BY_ID, tavernEventAmounts, trackTavernMatch } from './tavern.js';
 import { createLeague, DIAMOND, finishLeagueMatch, leagueStake, needsLeagueReset, reserveLeagueMatch, resetLeagueWeek, upgradeLeague } from './league.js';
@@ -79,6 +81,7 @@ export function createRewardProgress(storage, locks, { random = Math.random, now
       essenceSpent: count(snapshot.essenceSpent),
       goldSpent: count(snapshot.goldSpent),
       base,
+      fleet: readFleet(snapshot.fleet),
       production: readProduction(snapshot.production, base.buildings),
       producedGold: count(snapshot.producedGold),
       rewardGold: count(snapshot.rewardGold),
@@ -234,6 +237,8 @@ export function createRewardProgress(storage, locks, { random = Math.random, now
       });
     },
     base: () => read().base,
+    fleet: () => read().fleet,
+    ...createSpaceshipActions({ transact, balances, random }),
     production() {
       const { base, production } = read();
       advanceProduction(production, base.buildings, observedTime());
@@ -362,6 +367,8 @@ export function createRewardProgress(storage, locks, { random = Math.random, now
         if (!state.league) return 'stale';
         const settled = finishLeagueMatch(state.league, id, result, difference, random, rounds);
         if (!settled) return 'stale';
+        advanceShips(state.fleet);
+        state.rewardedMatches = [...state.rewardedMatches, id].slice(-RECENT_MATCH_IDS);
         const regularGold = result === 'win' && settled.tier !== DIAMOND ? victoryGold(state.base.buildings.outpost?.level) : 0;
         state.rewardGold += settled.payout + regularGold;
         if (regularGold) enqueueReward({ title: 'Золото за победу', source: 'Итоги матча', reward: { gold: regularGold } });
@@ -375,21 +382,23 @@ export function createRewardProgress(storage, locks, { random = Math.random, now
     },
     rewardMatch(matchId, result, factionId, rounds = 0) {
       if (!['win', 'loss', 'draw'].includes(result) || typeof matchId !== 'string' || !matchId ||
-        (result !== 'win' && !factionId) || !Number.isInteger(rounds) || rounds < 0 || rounds > 2) return Promise.resolve('empty');
+        !Number.isInteger(rounds) || rounds < 0 || rounds > 2) return Promise.resolve('empty');
       return transact((state, _previousAt, time, enqueueReward) => {
         if (state.rewardedMatches.includes(matchId) || state.tavern?.finished.includes(matchId) ||
           state.ranks?.matches.includes(matchId)) return 'claimed';
+        const flying = state.fleet.ships.some((ship) => ship.flight?.remaining > 0);
+        advanceShips(state.fleet);
+        if (flying || result === 'win') state.rewardedMatches = [...state.rewardedMatches, matchId].slice(-RECENT_MATCH_IDS);
         if (result === 'win') {
           const gold = victoryGold(state.base.buildings.outpost?.level);
           if (!Number.isSafeInteger(state.rewardGold + gold)) return 'unavailable';
           state.rewardGold += gold;
-          state.rewardedMatches = [...state.rewardedMatches, matchId].slice(-RECENT_MATCH_IDS);
           enqueueReward({ title: 'Золото за победу', source: 'Итоги матча', reward: { gold } });
         }
         if (!creditRankRounds(state, matchId, rounds, time, enqueueReward)) return 'unavailable';
         const rolled = rollTavern(state, time);
         const tracked = trackTavernMatch(state.tavern, matchId, result, factionId, false);
-        return result === 'win' || rolled || tracked || rounds ? 'done' : 'empty';
+        return result === 'win' || flying || rolled || tracked || rounds ? 'done' : 'empty';
       });
     },
     grantMaterials(reward, { title = 'Материалы получены', source = 'Снабжение' } = {}) {

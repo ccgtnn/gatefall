@@ -2,6 +2,7 @@ import { usefulDuelOrder } from './bot-duel.js';
 import { evaluatePosition } from './bot-evaluation.js';
 import { EVAL_WEIGHTS as W } from './bot-weights.js';
 import { ROWS } from '../shared/card-metadata.js';
+import { seeded } from '../shared/random.js';
 import { shuffle } from '../shared/score.js';
 import { createCard, isUnit, opponent, placementSide, ROW_LIMIT } from '../engine/board.js';
 import { applyAction, canEndTurn, canPass, confirmMulligan, mulliganLimit, playableCards, totalScore } from '../engine/match.js';
@@ -21,10 +22,6 @@ const PASS = { type: 'pass' };
 /** @type {import('../../../types/contracts').Action} */
 const END = { type: 'end-turn' };
 export const ROLLOUT_SAMPLES = 9;
-
-function seeded(seed) {
-  return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
-}
 
 function canonicalDeck(deck) {
   return deck.toSorted((a, b) => a.definition.id.localeCompare(b.definition.id) ||

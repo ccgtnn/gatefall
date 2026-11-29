@@ -134,6 +134,15 @@ export function createMatchSession({
       if (matchSettlement === 'unavailable') void saveMatchResult();
       return;
     } else if (surrender === true && (match?.phase === 'playing' || match?.phase === 'mulligan')) {
+      if (progress?.fleet?.().ships.some((ship) => ship.flight?.remaining > 0)) {
+        const id = matchRewardId;
+        const outcome = await progress.rewardMatch(id, 'loss', match.players.human.factionId);
+        if (id !== matchRewardId) return;
+        if (!['done', 'claimed', 'empty'].includes(outcome)) {
+          showNotice(turnNotice, 'Не удалось сохранить результат. Попробуй выйти снова.', 3000);
+          return;
+        }
+      }
       stats.record(match.players.human.factionId, 'loss');
       testReport?.record(match, [], { side: 'human', action: { type: 'surrender' }, description: 'Игрок сдаётся.' });
       testReport?.finish(match, 'loss');

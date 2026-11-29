@@ -431,7 +431,10 @@ test('surrender during bot playback keeps the bot move in the saved report', asy
       playSound(event) { if (event.type === 'art-state') showArt = true; },
     },
   });
+  const flightResults = [];
   const session = createMatchSession({
+    progress: { fleet: () => ({ ships: [{ flight: { remaining: 2 } }] }),
+      rewardMatch: (...args) => { flightResults.push(args); return 'done'; } },
     app: { ownerDocument: { querySelectorAll: () => [] } }, screen, turns, testReport: report,
     stats: { record() {} }, announcement: {}, notices: {}, dialogs: [], settings: { close() {} },
     hideNotice() {}, onLeave() {}, render() {},
@@ -446,6 +449,8 @@ test('surrender during bot playback keeps the bot move in the saved report', asy
   assert.equal(report.latestBot, undefined);
 
   await session.leave(true);
+  assert.equal(flightResults.length, 1);
+  assert.equal(flightResults[0][1], 'loss');
   decoding.resolve();
   await playback;
   const { meta, timeline } = JSON.parse(saved);

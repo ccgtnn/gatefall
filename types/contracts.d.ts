@@ -570,7 +570,16 @@ interface LeagueState {
 type Outcome =
   | 'opened' | 'done' | 'unlocked' | 'locked' | 'unaffordable' | 'unavailable'
   | 'unknown' | 'empty' | 'current' | 'stale' | 'claimed' | 'cooldown'
-  | 'invalid-deck' | 'invalid-result' | 'max-level' | 'pending' | 'revealed' | 'owned';
+  | 'occupied' | 'invalid-deck' | 'invalid-result' | 'max-level' | 'pending' | 'revealed' | 'owned';
+
+export interface Spaceship {
+  id: string; type: string; upgrades: Counts; invested: Counts;
+  flight: { remaining: number; seed: number } | null;
+}
+export interface Fleet {
+  ships: Spaceship[]; nextId: number;
+  lastClaim: { shipId: string; name: string; reward: Counts; message: string; intercepted: boolean; card: { id: string; name: string } | null } | null;
+}
 
 export interface Progress {
   get(): { keys: number; unlocked: Set<string> };
@@ -579,6 +588,12 @@ export interface Progress {
   subscribe(listener: () => void): () => boolean;
   unlock(id: string): Promise<Outcome>;
   base(): { materials: Counts; buildings: Record<string, { kind: string; level: number }> };
+  fleet(): Fleet;
+  buyShip(type: string): Promise<Outcome>;
+  upgradeShip(id: string, branch: string, previousStep?: number): Promise<Outcome>;
+  sendShip(id: string): Promise<Outcome>;
+  claimShip(id: string): Promise<Outcome>;
+  sellShip(id: string): Promise<Outcome>;
   production(): Record<string, { outputs: Record<string, { stored: number; capacity: number }>; fill: number; full: boolean }>;
   checkpointProduction(): Promise<Outcome>;
   collect(kind?: string): Promise<Outcome>;
