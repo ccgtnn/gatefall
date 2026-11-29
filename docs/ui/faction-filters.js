@@ -13,7 +13,7 @@ export function factionFilters(choices, onChange) {
       active = option;
       option.setAttribute('aria-pressed', 'true');
       onChange(id);
-    }, 'button faction-filter');
+    }, 'faction-filter');
     option.dataset.faction = id;
     option.setAttribute('aria-label', label);
     option.setAttribute('aria-pressed', String(!id));

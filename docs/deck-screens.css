@@ -52,12 +52,19 @@ dialog:has(.card-catalog)::backdrop {
   padding: 0;
   border: 0;
   border-radius: 0;
+  appearance: none;
   background: none;
   box-shadow: none;
+  color: inherit;
+  cursor: pointer;
   opacity: .6;
   transition: opacity 150ms ease;
 }
-.faction-filter:is(:hover, :focus-visible) { opacity: 1; }
+.faction-filter:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 80%);
+  outline-offset: .15rem;
+}
+.faction-filter:is(:hover, :focus-visible, [aria-pressed="true"]) { opacity: 1; }
 .faction-filter > svg {
   flex: none;
   width: 2.6rem;
@@ -66,12 +73,10 @@ dialog:has(.card-catalog)::backdrop {
   filter: drop-shadow(0 .12rem .18rem rgb(0 0 0 / 75%));
   transition: filter 150ms ease, transform 150ms ease;
 }
-.faction-filter[aria-pressed="true"] { opacity: 1; }
-.faction-filter[aria-pressed="true"] > svg {
-  filter: drop-shadow(0 0 .16rem var(--faction-edge, #f6d78b))
-    drop-shadow(0 0 .32rem var(--faction-edge, #f6d78b))
+.faction-filter[data-faction="void"] > svg { color: #a7abb3; }
+.faction-filter:is(:hover, :focus-visible, [aria-pressed="true"]) > svg {
+  filter: drop-shadow(0 0 .3rem rgb(255 255 255 / 35%))
     drop-shadow(0 .12rem .18rem rgb(0 0 0 / 75%));
-  transform: scale(1.12);
 }
 @media (max-width: 600px) {
   .faction-filter > svg { width: 2.1rem; height: 2.1rem; }
@@ -105,7 +110,7 @@ dialog:has(.card-catalog)::backdrop {
 .catalog-entry {
   min-width: 0;
   display: grid;
-  align-content: start;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: .35rem;
   text-align: center;
   overflow-wrap: anywhere;
