@@ -6,6 +6,7 @@ import { canEndTurn, canPass } from '../game/engine/match.js';
 import { createFieldChoices } from './field-choices.js';
 import { createFieldPanels } from './field-panels.js';
 import { createFieldRows } from './field-rows.js';
+import { createHandEdges } from './field-hand-edges.js';
 import { cardArt } from './card-art.js';
 import { orderPulsePhase } from './motion-tokens.js';
 import { isChoicePending } from './targeting.js';
@@ -13,6 +14,7 @@ import { isChoicePending } from './targeting.js';
 export function createBattlefield({ getMatch, isReplaying, getSelectedCardId, isMulliganFieldVisible, setMulliganField,
   playHuman, humanCanAct, placeSelected, settingsButton, showDrawer, selectCard, mulliganScreen, getLeagueOpponent, getLeagueSpeech,
   canCancel, cancelTargeting, getTargetAction, choiceLocked, phoneChoice, testFeedback }) {
+  const handEdges = createHandEdges();
   const { readyOrderIds, sideView } = createFieldRows({
     getSelectedCardId, humanCanAct, isReplaying, placeSelected, playHuman,
   });
@@ -116,6 +118,7 @@ export function createBattlefield({ getMatch, isReplaying, getSelectedCardId, is
       game.append(character, stage);
     }
     stage.append(field);
+    game.append(handEdges(match, game, center));
     if (choiceOverlay) {
       field.inert = true;
       stage.append(choiceOverlay);
