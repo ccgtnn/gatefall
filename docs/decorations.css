@@ -253,6 +253,47 @@
   }
 }
 
+@media (orientation: landscape) and (pointer: coarse) {
+  [data-battlefield-mobile="new-year"] {
+    --m-top: 6%; --m-bottom: 5.5%; --m-mid-gap: 3%;
+    --m-left: 10.76%; --m-gap: 1.35%; --m-hand: 18.15%; --m-right: 11%;
+  }
+  [data-battlefield-mobile="ice-rink"] {
+    --m-top: 7.74%; --m-bottom: 5.94%; --m-mid-gap: 2.9%;
+    --m-left: 12.45%; --m-gap: 1.69%; --m-hand: 18.56%; --m-right: 12.66%;
+  }
+  [data-battlefield-mobile] .match-board {
+    grid-template:
+      ". . . . ." var(--m-top)
+      "left center . hand right" minmax(0, 1fr)
+      "left center . hand right" var(--m-mid-gap)
+      "left center . hand right" minmax(0, 1fr)
+      ". . . . ." var(--m-bottom) /
+      var(--m-left) minmax(0, 1fr) var(--m-gap) var(--m-hand) var(--m-right);
+    gap: 0;
+    padding: 0;
+    background: var(--m-art) center / 100% 100% no-repeat;
+  }
+  [data-battlefield-mobile] .field-center {
+    /* Share the board's tracks so the middle gap is measured against the full art. */
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  [data-battlefield-mobile] .field-center > .side[data-side="bot"] { grid-row: 1; }
+  [data-battlefield-mobile] .field-center > .side[data-side="human"] { grid-row: 3; }
+  [data-battlefield-mobile] .field-center > .side[data-side="human"]::before { content: none; }
+  :where([data-battlefield-mobile]) .field-center .board-row {
+    --lane-line: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-battlefield-mobile] :is(.field-rail, .battle-hand) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
 .decoration-thumbnail:has(.decoration-back) { width: min(100%, 4.5rem); }
 .decoration-back {
   display: block;

@@ -40,12 +40,12 @@ const battlefields = [
   { id: 'metal', name: 'Тактический стол', art: 'battlefield-metal.webp' },
   { id: 'bridge', name: 'Мостик флагмана', art: 'battlefield-bridge.webp' },
   // 'new-year' keeps its id so a saved choice survives; the Winter Forest replaced the old New Year table.
-  { id: 'new-year', name: 'Зимний лес', art: 'battlefield-winter-forest.webp', layout: 'template' },
+  { id: 'new-year', name: 'Зимний лес', art: 'battlefield-winter-forest.webp', layout: 'template', mobileArt: 'battlefield-winter-forest-mobile.webp' },
   { id: 'heart-of-growth', name: 'Сердце Поросли', art: 'battlefield-heart-of-growth.webp' },
   { id: 'fireplace', name: 'Вечер у камина', art: 'battlefield-fireplace.webp', layout: 'template' },
   { id: 'village-yard', name: 'Деревенский двор', art: 'battlefield-village-yard.webp', layout: 'template' },
   { id: 'chalkboard', name: 'Школьная доска', art: 'battlefield-chalkboard.webp', layout: 'template' },
-  { id: 'ice-rink', name: 'Ночной каток', art: 'battlefield-ice-rink.webp', layout: 'template' },
+  { id: 'ice-rink', name: 'Ночной каток', art: 'battlefield-ice-rink.webp', layout: 'template', mobileArt: 'battlefield-ice-rink-mobile.webp' },
   { id: 'to-the-stars', name: 'К звёздам!', art: 'battlefield-to-the-stars.webp', layout: 'template' },
   // Fields from the Reward Book open after purchase.
   ...REWARD_SECTIONS.flatMap(({ chapters }) => chapters.flatMap(({ nodes }) => nodes))
@@ -123,6 +123,13 @@ function applyFieldLayout(root, choice) {
   } else {
     delete root.dataset.battlefieldLayout;
     root.style?.removeProperty?.('--battlefield-art');
+  }
+  if (choice?.mobileArt) {
+    root.dataset.battlefieldMobile = choice.id;
+    root.style?.setProperty?.('--m-art', `url("${assetUrl('./art/' + choice.mobileArt)}")`);
+  } else {
+    delete root.dataset.battlefieldMobile;
+    root.style?.removeProperty?.('--m-art');
   }
 }
 
