@@ -8,8 +8,33 @@ import { motionDuration } from './turn-playback.js';
 
 export function createSettings(app, onLeave, onReset, difficulty, cloud, testFeedback) {
   const settings = document.querySelector('#settings');
-  const refreshCloud = mountCloudSettings(settings, cloud);
+  const refreshCloud = mountCloudSettings(document.querySelector('#account-cloud'), cloud);
   const matchMenu = document.querySelector('#match-menu');
+  const rulesButton = document.querySelector('#open-rules');
+  const tabs = [...settings.querySelectorAll('.settings-tab')];
+  let selectedTab = 'match';
+  function activateTab(id, focus = false) {
+    selectedTab = id;
+    for (const tab of tabs) {
+      const active = tab.id === 'settings-tab-' + id;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      if (active && focus) tab.focus();
+    }
+  }
+  for (const [index, tab] of tabs.entries()) {
+    const id = tab.id.replace('settings-tab-', '');
+    tab.addEventListener('click', () => activateTab(id));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const step = event.key === 'ArrowLeft' ? -1 : 1;
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+        : (index + step + tabs.length) % tabs.length;
+      activateTab(tabs[next].id.replace('settings-tab-', ''), true);
+    });
+  }
   const leaveDialog = document.querySelector('#leave-match');
   const resetDialog = document.querySelector('#reset-progress-dialog');
   for (const dialog of [settings, leaveDialog, resetDialog]) {
@@ -64,7 +89,7 @@ export function createSettings(app, onLeave, onReset, difficulty, cloud, testFee
   copyPosition.hidden = copyStatus.hidden = true;
   const downloadReport = button('Скачать отчёт', () => testFeedback?.download());
   downloadReport.hidden = true;
-  matchMenu.append(copyPosition, copyStatus, downloadReport);
+  document.querySelector('#bot-position-actions').append(copyPosition, copyStatus, downloadReport);
   function syncPositionCopy() {
     copyPosition.hidden = copyStatus.hidden = !thoughts.checked || matchMenu.hidden;
     copyStatus.textContent = '';
@@ -151,11 +176,13 @@ export function createSettings(app, onLeave, onReset, difficulty, cloud, testFee
 
   function showSettings() {
     matchMenu.hidden = !app.classList.contains('in-match');
-    downloadReport.hidden = !testFeedback?.enabled();
+    downloadReport.hidden = matchMenu.hidden || !testFeedback?.enabled();
     syncPositionCopy();
     fullscreenStatus.textContent = document.fullscreenEnabled || fullscreenMode.matches
       ? '' : 'Браузер не поддерживает полноэкранный режим. Попробуй установить игру через меню браузера.';
     syncFullscreen();
+    const partyEmpty = matchMenu.hidden && rulesButton.hidden && fullscreenButton.hidden;
+    activateTab(partyEmpty && selectedTab === 'match' ? 'bot' : selectedTab);
     refreshCloud();
     settings.showModal();
   }
@@ -181,6 +208,20 @@ export function createSettings(app, onLeave, onReset, difficulty, cloud, testFee
   document.addEventListener('fullscreenchange', syncFullscreen);
   fullscreenMode.addEventListener('change', syncFullscreen);
   document.querySelector('#start-settings').addEventListener('click', showSettings);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.target?.isContentEditable ||
+        event.target?.closest?.('input, textarea, select, [contenteditable]')) return;
+    const nestedDialog = [...document.querySelectorAll('dialog[open]')].reverse()
+      .find((dialog) => dialog !== settings);
+    event.preventDefault();
+    if (nestedDialog) {
+      if (nestedDialog.dispatchEvent(new Event('cancel', { cancelable: true }))) nestedDialog.close('cancel');
+    } else if (settings.open) {
+      settings.close('cancel');
+    } else {
+      showSettings();
+    }
+  });
 
   function confirmLeave(surrender = false) {
     leaveDialog.querySelector('#leave-title').textContent = surrender ? 'Сдаться?' : 'Начать новую партию?';

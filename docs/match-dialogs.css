@@ -1,5 +1,41 @@
 .settings-dialog { width: min(26rem, 95vw); color: inherit; }
 .settings-dialog::backdrop { background: #070e16af; }
+#settings {
+  height: min(30rem, calc(100dvh - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow: hidden;
+}
+#settings[open] { display: flex; flex-direction: column; }
+#settings .drawer-header { flex: none; margin-bottom: .55rem; }
+.settings-tabs {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .25rem;
+  margin-bottom: .65rem;
+}
+.settings-tab {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: .35rem .25rem;
+  border: 1px solid #777d89;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--subtle);
+  font: inherit;
+  font-size: .8rem;
+}
+.settings-tab[aria-selected="true"] { background: #35495a; border-color: #9bb5c8; color: #f2f8fc; }
+.settings-tabpanels {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.settings-tabpanel > .button { margin-bottom: .5rem; }
+.settings-danger-divider { margin: 1rem 0 .8rem; border-top: 1px solid #777d8970; }
+#account-cloud .cloud-settings { margin-top: 0; padding-top: 0; border-top: 0; }
 .settings-dialog .motion-setting { margin-bottom: .8rem; }
 #fullscreen-status:not(:empty) { margin-top: .6rem; font-size: .85rem; }
 .motion-setting {
@@ -40,7 +76,7 @@
 .mulligan-header h2 { color: white; font-size: clamp(1rem, 4dvh, 1.7rem); }
 .mulligan-header .selection-count { font-size: clamp(.75rem, 2.6dvh, 1.1rem); }
 .mulligan-overlay .hand-grid {
-  --mulligan-card-gap: clamp(3px, 1.25dvh, 11px);
+  --mulligan-card-gap: clamp(3px, 1.2dvh, 11px);
   container-type: size;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-rows: max-content;
@@ -60,7 +96,7 @@
 .mulligan-overlay .hand-card[aria-pressed="true"] {
   outline: 2px solid #99ffde;
   outline-offset: -3px;
-  box-shadow: 0 0 8px #9affdb;
+  box-shadow: 0 0 8px #9affde;
 }
 .mulligan-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 12px; }
 .mulligan-actions .button, .mulligan-return { padding: clamp(3px, 1.4dvh, 10px) .7rem; }
