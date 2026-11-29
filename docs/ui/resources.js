@@ -135,11 +135,17 @@ export function showEssenceGain(amount) {
   essenceNotices.set(balance, { notice, total, timer });
 }
 
-export function createResourceBar(home, settings, progress, routes) {
+export function createResourceBar(masthead, settings, progress, routes) {
   const bar = element('nav', 'resource-bar');
   bar.setAttribute('aria-label', 'Ресурсы и настройки');
   let active;
   let opener;
+  let home = masthead;
+
+  function setHome(header = masthead) {
+    home = header;
+    if (!active && bar.parentNode !== home) home.append(bar);
+  }
 
   function show(key) {
     const next = routes[key];
@@ -148,7 +154,8 @@ export function createResourceBar(home, settings, progress, routes) {
     else opener = document.activeElement;
     active = next;
     next.prepare?.();
-    next.dialog.querySelector('.section-back').after(bar);
+    if (next.header) next.header.append(bar);
+    else next.dialog.querySelector('.section-back').after(bar);
     next.dialog.showModal();
     update();
   }
@@ -195,5 +202,5 @@ export function createResourceBar(home, settings, progress, routes) {
   for (const { dialog } of Object.values(routes)) dialog.addEventListener('close', update);
   progress.subscribe(update);
   update();
-  return show;
+  return { show, setHome };
 }

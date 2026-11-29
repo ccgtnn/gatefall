@@ -8,20 +8,37 @@ const voidTags = new Set(['img', 'input', 'link', 'meta']);
 
 class StartupNode extends TestNode {
   get ownerDocument() { return document; }
+  get parentNode() { return this.parent; }
 
   append(...nodes) {
     super.append(...nodes.map((node) => {
-      if (typeof node !== 'string') return node;
+      if (typeof node !== 'string') {
+        node.remove();
+        return node;
+      }
       const text = new StartupNode('#text');
       text.textContent = node;
       return text;
     }));
   }
 
+  remove() {
+    if (!this.parent) return;
+    const siblings = this.parent.children;
+    siblings.splice(siblings.indexOf(this), 1);
+    this.parent = undefined;
+  }
+
   after(node) {
     const { parent } = this;
+    node.remove();
     node.parent = parent;
     parent.children.splice(parent.children.indexOf(this) + 1, 0, node);
+  }
+
+  close() {
+    super.close();
+    this.dispatchEvent(new Event('close'));
   }
 
   matches(selector) {
@@ -75,7 +92,11 @@ function startup(t) {
   const window = Object.assign(new EventTarget(), {
     localStorage, matchMedia,
     location: new URL('https://example.test/gatefall/'),
-    history: { replaceState(state) { this.state = state; } },
+    scrollTo() {},
+    history: {
+      replaceState(state) { this.state = state; },
+      pushState(state) { this.state = state; },
+    },
   });
   const globals = { document, window, localStorage, matchMedia };
   for (const [key, value] of Object.entries(globals)) {
@@ -97,6 +118,54 @@ test('app starts from the page shell and renders the main screen without a sessi
   const home = document.querySelector('#screen').querySelector('.deck-home');
   assert.ok(home?.querySelector('.quick-match'));
   assert.ok(document.querySelector('#settings').querySelector('.cloud-settings'));
+});
+
+test('decks and catalog each mount one faction filter next to the shared resource bar', async (t) => {
+  const { document } = startup(t);
+  await import('../../docs/ui/catalog-screen.js');
+  await import('../../docs/app.js?faction-layout');
+  const click = (node) => node.dispatchEvent(new Event('click'));
+  const screen = document.querySelector('#screen');
+  const allDecks = screen.querySelectorAll('button').find(({ textContent }) => textContent === 'Все колоды');
+  click(allDecks);
+
+  function checkHeader(surface, bar) {
+    const filters = surface.querySelectorAll('.faction-filters');
+    assert.equal(filters.length, 1);
+    const header = surface.querySelector('.faction-section-header');
+    assert.equal(header.children.length, 3);
+    assert.ok(header.children[0].classList.contains('section-back'));
+    assert.equal(header.children[1], filters[0]);
+    assert.equal(header.children[2], bar);
+    return filters[0];
+  }
+
+  const bar = document.querySelector('.resource-bar');
+  const deckFilters = checkHeader(screen, bar);
+  const protectorateFilter = (filters) => filters.querySelectorAll('.faction-filter')
+    .find(({ dataset }) => dataset.faction === 'protectorate');
+  const deckFaction = protectorateFilter(deckFilters);
+  click(deckFaction);
+  assert.equal(deckFaction.getAttribute('aria-pressed'), 'true');
+
+  const catalog = document.querySelector('#card-collection');
+  const openCatalog = bar.querySelector('#essence-entry');
+  click(openCatalog);
+  await setImmediate();
+  const catalogFilters = checkHeader(catalog, bar);
+  const totalCards = catalog.querySelectorAll('.catalog-entry').length;
+  const catalogFaction = protectorateFilter(catalogFilters);
+  click(catalogFaction);
+  assert.equal(catalogFaction.getAttribute('aria-pressed'), 'true');
+  const factionCards = catalog.querySelectorAll('.catalog-entry').length;
+  assert.ok(factionCards > 0 && factionCards < totalCards);
+
+  catalog.close();
+  assert.equal(checkHeader(screen, bar), deckFilters);
+  assert.equal(deckFaction.getAttribute('aria-pressed'), 'true');
+  click(openCatalog);
+  assert.equal(checkHeader(catalog, bar), catalogFilters);
+  assert.equal(catalogFaction.getAttribute('aria-pressed'), 'true');
 });
 
 for (const failures of [1, 2]) {

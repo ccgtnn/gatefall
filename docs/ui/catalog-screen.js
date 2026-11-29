@@ -18,7 +18,7 @@ const categoryOptions = [...new Set(CATALOG_CARDS.flatMap(({ categories }) => ca
 const provisionOptions = [...new Set(CATALOG_CARDS.map(({ provision }) => provision).filter(Number.isInteger))]
   .sort((a, b) => a - b).map((cost) => [String(cost), String(cost)]);
 
-export function catalogScreen(progress, isOpen) {
+export function catalogScreen(progress, isOpen, header) {
   const panel = element('section', 'card-catalog');
   let faction = '';
   const factions = factionFilters(catalogFactions, (id) => {
@@ -192,6 +192,7 @@ export function catalogScreen(progress, isOpen) {
   search.addEventListener('input', update);
   for (const { input } of fields) input.addEventListener('change', update);
   progress.subscribe(() => { if (isOpen()) update(); });
-  panel.append(factions, toolbar, count, grid);
+  header.querySelector('.section-back').after(factions);
+  panel.append(toolbar, count, grid);
   return { panel, refresh: update };
 }
