@@ -279,7 +279,7 @@
   to { transform: translateY(0); opacity: 1; }
 }
 @keyframes choice-fan {
-  from { transform: translate(var(--from-x, 0px), var(--from-y, 60px)) rotate(var(--fan, 0deg)) scale(.55); opacity: 0; }
+  from { transform: translate(var(--from-x, 0px), var(--from-y, 60%)) rotate(var(--fan, 0deg)) scale(.55); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 
