@@ -108,7 +108,7 @@ export function createFieldChoices({ playHuman, canCancel = () => false, cancelT
       if (handOpen && !handBuilt) {
         handBuilt = true;
         if (phone) hand.append(choiceHandIcon());
-        for (const card of human.hand) hand.append(cardButton(card, () => {}, human, false, { staticArt: true }));
+        for (const card of human.hand) hand.append(cardButton(card, () => {}, human, false, { staticArt: true, showCategory: false }));
         if (!human.hand.length) hand.append(element('p', 'muted', 'Рука пуста'));
       }
       hand.hidden = !handOpen;
@@ -153,7 +153,7 @@ export function createFieldChoices({ playHuman, canCancel = () => false, cancelT
       if (!detail || detail.dataset.cardId === card.id) return;
       detail.dataset.cardId = card.id;
       const art = element('div', 'hand-card choice-detail-art');
-      decorateCard(art, card, human, { showProvision: true, fullArt: true, staticArt: true });
+      decorateCard(art, card, human, { showProvision: true, fullArt: true, staticArt: true, showCategory: false });
       detail.replaceChildren(art, element('h3', null, card.definition.name),
         element('p', null, card.definition.text || 'Без эффекта.'));
     }
@@ -174,7 +174,7 @@ export function createFieldChoices({ playHuman, canCancel = () => false, cancelT
           return;
         }
         submit(card.id, node);
-      }, human, false, { showProvision: true, staticArt: true });
+      }, human, false, { showProvision: true, staticArt: true, showCategory: false });
       const entry = element('div', 'choice-item');
       const offset = index - (offered.length - 1) / 2;
       const fan = Math.max(-7, Math.min(7, offset)) * 3;
