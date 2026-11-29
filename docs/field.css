@@ -295,3 +295,65 @@ body:has(.in-match) { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 0 10px #e9b74a78;
 }
 .is-human-turn .field-action.has-ready-order:not(:disabled):hover { background: #795826; }
+
+/* Edge hands share the lanes' horizontal bounds, but touch the match viewport. */
+.field-hand-edges {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+.field-hand-edges.is-measured { visibility: visible; }
+.edge-hand-fan {
+  --edge-reveal: .20;
+  --edge-step: min(calc(var(--edge-card-width) * .6),
+    calc((100% - var(--edge-card-width) * 1.3) / max(1, var(--edge-count) - 1)));
+  position: absolute;
+  inset-inline: 0;
+  height: calc(var(--edge-card-height) * var(--edge-reveal));
+  overflow: hidden;
+  pointer-events: none;
+}
+.edge-hand-fan[data-edge-hand="bot"] { top: 0; }
+.edge-hand-fan[data-edge-hand="human"] { bottom: 0; }
+.edge-hand-fan > img {
+  position: absolute;
+  left: calc(50% + var(--edge-position) * var(--edge-step) - var(--edge-card-width) / 2);
+  width: var(--edge-card-width);
+  height: var(--edge-card-height);
+  max-width: none;
+  object-fit: cover;
+  border: 1px solid #bca77a80;
+  border-radius: 4px;
+  box-shadow: 0 0 5px 2px #0007;
+}
+.edge-hand-fan[data-edge-hand="bot"] > img {
+  bottom: 0;
+  transform-origin: bottom center;
+  transform: translateY(calc(-1 * var(--edge-arc))) rotate(var(--edge-angle));
+}
+.edge-hand-fan[data-edge-hand="human"] > img {
+  top: 0;
+  transform-origin: top center;
+  transform: translateY(var(--edge-arc)) rotate(var(--edge-angle));
+}
+.edge-fade-in { animation: edge-hand-in 150ms linear both; }
+.edge-fade-out { animation: edge-hand-out 150ms linear both; }
+@keyframes edge-hand-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes edge-hand-out { from { opacity: 1; } to { opacity: 0; } }
+[data-reduced-motion="true"] .edge-hand-fan > img { animation: none; }
+[data-reduced-motion="true"] .edge-hand-leaving { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .edge-hand-fan > img { animation: none; }
+  .edge-hand-leaving { display: none; }
+}
+@media (orientation: landscape) and (pointer: coarse) {
+  .edge-hand-fan { --edge-reveal: .14; }
+}
+/* Keep controls and row cards above the decoration, with dialogs/motion higher still. */
+.match-board :is(.field-rail, .battle-hand), .field-center .board-row {
+  position: relative;
+  z-index: 2;
+}
