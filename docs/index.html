@@ -310,34 +310,53 @@
     <div class="drawer-header">
       <h2 id="settings-title">Настройки</h2>
     </div>
-    <label class="motion-setting">
-      <span>Анимации</span>
-      <select id="animation-speed" aria-label="Скорость анимаций">
-        <option value="system">По системе</option>
-        <option value="normal">Обычная скорость</option>
-        <option value="fast">Быстрая скорость</option>
-      </select>
-    </label>
-    <label class="motion-setting">
-      <span>Уровень бота</span>
-      <select id="bot-difficulty"></select>
-    </label>
-    <label class="sound-setting"><input id="bot-thoughts" type="checkbox"> Показывать мысли бота</label>
-    <label class="sound-setting"><input id="premium-card-art" type="checkbox"> Премиальный вид карт</label>
-    <label class="sound-setting"><input id="sound-enabled" type="checkbox" checked> Звуки игры</label>
-    <div class="sound-setting sound-volume">
-      <label for="sound-volume">Громкость</label>
-      <input id="sound-volume" type="range" min="0" max="100" value="30">
-      <output id="sound-level" for="sound-volume"></output>
-      <button id="sound-test" type="button" class="button">Проверить звук</button>
+    <div class="settings-tabs" role="tablist" aria-label="Разделы настроек">
+      <button id="settings-tab-match" class="settings-tab" type="button" role="tab" aria-selected="true" aria-controls="settings-panel-match">Партия</button>
+      <button id="settings-tab-bot" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-bot" tabindex="-1">Бот</button>
+      <button id="settings-tab-appearance" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-appearance" tabindex="-1">Звук и вид</button>
+      <button id="settings-tab-account" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="settings-panel-account" tabindex="-1">Аккаунт</button>
     </div>
-    <button id="open-rules" type="button" class="button">Правила</button>
-    <button id="fullscreen" type="button" class="button">На весь экран</button>
-    <button id="reset-progress" type="button" class="button destructive">Сбросить весь прогресс</button>
-    <p id="fullscreen-status" class="muted" role="status"></p>
-    <div id="match-menu" class="settings-actions" hidden>
-      <button id="new-game" type="button" class="button">Новая партия</button>
-      <button id="surrender" type="button" class="button destructive">Сдаться</button>
+    <div class="settings-tabpanels">
+      <section id="settings-panel-match" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-match">
+        <div id="match-menu" class="settings-actions" hidden>
+          <button id="new-game" type="button" class="button">Новая партия</button>
+          <button id="surrender" type="button" class="button destructive">Сдаться</button>
+        </div>
+        <button id="open-rules" type="button" class="button">Правила</button>
+        <button id="fullscreen" type="button" class="button">На весь экран</button>
+        <p id="fullscreen-status" class="muted" role="status"></p>
+      </section>
+      <section id="settings-panel-bot" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-bot" hidden>
+        <label class="motion-setting">
+          <span>Уровень бота</span>
+          <select id="bot-difficulty"></select>
+        </label>
+        <label class="sound-setting"><input id="bot-thoughts" type="checkbox"> Показывать мысли бота</label>
+        <div id="bot-position-actions" class="settings-actions"></div>
+      </section>
+      <section id="settings-panel-appearance" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-appearance" hidden>
+        <label class="motion-setting">
+          <span>Анимации</span>
+          <select id="animation-speed" aria-label="Скорость анимаций">
+            <option value="system">По системе</option>
+            <option value="normal">Обычная скорость</option>
+            <option value="fast">Быстрая скорость</option>
+          </select>
+        </label>
+        <label class="sound-setting"><input id="premium-card-art" type="checkbox"> Премиальный вид карт</label>
+        <label class="sound-setting"><input id="sound-enabled" type="checkbox" checked> Звуки игры</label>
+        <div class="sound-setting sound-volume">
+          <label for="sound-volume">Громкость</label>
+          <input id="sound-volume" type="range" min="0" max="100" value="30">
+          <output id="sound-level" for="sound-volume"></output>
+          <button id="sound-test" type="button" class="button">Проверить звук</button>
+        </div>
+      </section>
+      <section id="settings-panel-account" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-account" hidden>
+        <div id="account-cloud"></div>
+        <div class="settings-danger-divider" aria-hidden="true"></div>
+        <button id="reset-progress" type="button" class="button destructive">Сбросить весь прогресс</button>
+      </section>
     </div>
   </dialog>
   <dialog id="leave-match" class="panel settings-dialog" aria-labelledby="leave-title" aria-describedby="leave-description">

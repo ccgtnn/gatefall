@@ -259,9 +259,10 @@ const cancelPlacement = bindCardPlacement(screen, (cardId, row, position) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !selectedCardId || !humanCanAct() || document.querySelector('dialog[open]')) return;
+  event.preventDefault();
   selectedCardId = undefined;
   updatePlacementSelection(screen, turns.match);
-});
+}, true);
 
 function settingsButton() {
   return iconButton('⚙', 'Настройки', settings.showSettings, 'field-settings');
