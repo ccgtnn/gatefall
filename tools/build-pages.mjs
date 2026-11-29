@@ -3,7 +3,7 @@ import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, posix, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const mediaExtension = /\.(?:webp|mp4|svg|png|webm)$/;
+const mediaExtension = /\.(?:webp|mp4|svg|png|webm|mp3)$/;
 const textExtension = /\.(?:js|css|html|webmanifest)$/;
 const versionedText = /\.(?:js|css|webmanifest)$/;
 const moduleUrl = /(["'])(\.{1,2}\/[^"'?#\s]+\.js)(\?[^"'#\s]*)?(#[^"'\s]*)?\1/g;
