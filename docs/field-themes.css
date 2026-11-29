@@ -1,14 +1,27 @@
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
-  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) :is(.field-left, .field-right) {
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .match-board {
     --theme-panel-bg: rgb(8 14 28 / 0.62);
     --theme-panel-inset: 0;
     --theme-panel-radius: .5rem;
     --theme-left-panel: none;
+    --theme-left-panel-gap-end: 0;
+    --theme-hand-pad: clamp(3px, .85dvh, 9px);
     --theme-portrait-size: 1;
     --theme-menu-size: 1;
     --theme-menu-bg: #1b2e3a;
+  }
+
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) :is(.field-left, .field-right) {
     margin: var(--theme-panel-inset);
     border-radius: var(--theme-panel-radius);
+  }
+
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .battle-hand {
+    padding: var(--theme-hand-pad);
+  }
+
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .battle-hand-cards {
+    justify-content: center;
   }
 
   :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .field-right {
@@ -17,6 +30,7 @@
 
   :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .field-left {
     --theme-panel-radius: 4px;
+    margin-inline-end: calc(var(--theme-panel-inset) + var(--theme-left-panel-gap-end));
     background: var(--theme-left-panel);
   }
 
@@ -47,14 +61,19 @@
   }
 
   /* К звёздам! */
-  [data-battlefield-choice="to-the-stars"] :is(.field-left, .field-right) {
+  [data-battlefield-choice="to-the-stars"] .match-board {
     --theme-panel-bg: rgb(179 38 30 / 0.62);
     --theme-panel-inset: .6rem;
     --theme-panel-radius: 4px;
     --theme-left-panel: var(--theme-panel-bg);
+    --theme-left-panel-gap-end: 1rem;
+    --theme-hand-pad: .7rem;
     --theme-portrait-size: 1.8;
     --theme-menu-size: 1.6;
     --theme-menu-bg: #b3261e;
+  }
+
+  [data-battlefield-choice="to-the-stars"] :is(.field-left, .field-right) {
     min-width: 0;
     border-color: rgb(255 159 143 / 0.38);
   }
