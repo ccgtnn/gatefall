@@ -295,7 +295,7 @@ test('board targeting offers a touch-accessible cancel button only when cancella
   let cancelled = 0;
   const battlefield = createBattlefield({
     getMatch: () => match, isReplaying: () => false, getSelectedCardId: () => undefined,
-    humanCanAct: () => false, settingsButton: () => new TestNode('button'),
+    humanCanAct: () => false, settingsButton: () => new TestNode('button'), getLeagueOpponent: () => undefined,
     canCancel: () => canCancel, cancelTargeting: () => { cancelled += 1; },
   });
   assert.equal(namedButton(battlefield(), 'Отмена'), undefined);
