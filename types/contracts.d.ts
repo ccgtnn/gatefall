@@ -380,6 +380,7 @@ export interface EffectJob {
   results?: Counts;
   remaining?: string[];
   hits?: number;
+  duel?: { targetId: string; counterattack: boolean; armorBlocked: boolean };
   returns?: number;
   created?: CardInstance[];
 }

@@ -217,7 +217,7 @@ export function runEffect(match, job, random) {
   }
   const needsSource = job.requiredSource || job.ability.sourceRow;
   const source = job.cardAbility || (!job.started && needsSource) ? reference(match, job) : undefined;
-  if (job.cardAbility && isLocked(source?.card)) return;
+  if (job.cardAbility && !job.duel && isLocked(source?.card)) return;
   if (!job.started) {
     if ((job.requiredSource && !source) || (job.ability.sourceRow && source?.row !== job.ability.sourceRow)) return;
     if (job.deathwish && !job.announced) {

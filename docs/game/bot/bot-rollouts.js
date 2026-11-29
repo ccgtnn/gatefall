@@ -1,3 +1,4 @@
+import { usefulDuelOrder } from './bot-duel.js';
 import { evaluatePosition } from './bot-evaluation.js';
 import { EVAL_WEIGHTS as W } from './bot-weights.js';
 import { ROWS } from '../shared/card-metadata.js';
@@ -164,7 +165,7 @@ function quickAction(match, side, pickTarget) {
     const orders = availableOrders(match, side);
     const immediate = immediateWeatherOrder(match, side, orders);
     if (immediate) return { type: 'order', cardId: immediate.card.id };
-    const order = orders.find((unit) => usefulWeatherOrder(match, side, unit));
+    const order = orders.find((unit) => usefulWeatherOrder(match, side, unit) && usefulDuelOrder(match, side, unit));
     const fee = beneficialFee(match, side);
     if (enemy.passed && lead > 0) return fee ?? END;
     return order ? { type: 'order', cardId: order.card.id } : fee ?? END;
@@ -173,7 +174,7 @@ function quickAction(match, side, pickTarget) {
   const plays = fastPlays(match, side);
   if (!plays.length) {
     if (canUseBotLeader(match, side)) return { type: 'leader' };
-    const order = availableOrders(match, side).find((unit) => usefulWeatherOrder(match, side, unit));
+    const order = availableOrders(match, side).find((unit) => usefulWeatherOrder(match, side, unit) && usefulDuelOrder(match, side, unit));
     return order ? { type: 'order', cardId: order.card.id }
       : beneficialFee(match, side) ?? (canEndTurn(match, side) ? END : PASS);
   }

@@ -199,6 +199,18 @@ const punisherMarks = [
 
 const protectorateExtras = [
   {
+    id: 'titus-brand', name: 'Тит Бранд', provision: 9, power: 5,
+    type: 'unit', rarity: 'gold', faction: 'protectorate',
+    text: 'Приказ (1 заряд): начни Дуэль с выбранным вражеским отрядом.',
+    art: 'titus-brand.webp',
+    order: {
+      charges: 1,
+      ...ability([action('duel', chosen('enemy'))],
+        [choice('enemy', enemies, 'Выбери вражеский отряд для Дуэли.', { kind: 'duel' })]),
+    },
+    keywords: ['Приказ', 'Заряды', 'Дуэль'],
+  },
+  {
     id: 'virgil-arden', name: 'Вергилий Арден', provision: 14, power: 6,
     type: 'unit', rarity: 'gold', faction: 'protectorate',
     text: 'Только Поверхность. Рвение. Приказ (1 заряд): восстанови потраченный или перезаряжающийся Приказ другого своего отряда. Верни все его заряды и сделай Приказ готовым.',
