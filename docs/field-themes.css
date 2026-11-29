@@ -1,0 +1,93 @@
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) :is(.field-left, .field-right) {
+    --theme-panel-bg: rgb(8 14 28 / 0.62);
+    --theme-panel-inset: 0;
+    --theme-panel-radius: .5rem;
+    --theme-left-panel: none;
+    --theme-portrait-size: 1;
+    --theme-menu-size: 1;
+    --theme-menu-bg: #1b2e3a;
+    margin: var(--theme-panel-inset);
+    border-radius: var(--theme-panel-radius);
+  }
+
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .field-right {
+    background: var(--theme-panel-bg);
+  }
+
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .field-left {
+    --theme-panel-radius: 4px;
+    background: var(--theme-left-panel);
+  }
+
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) .field-leader .leader-portrait {
+    width: calc(clamp(24px, 7dvh, 52px) * var(--theme-portrait-size));
+    height: calc(clamp(26px, 8dvh, 63px) * var(--theme-portrait-size));
+  }
+
+  :where([data-battlefield-choice]:not([data-battlefield-choice="standard"])) :where(.field-left) > .field-settings {
+    min-width: calc(26px * var(--theme-menu-size));
+    min-height: calc(26px * var(--theme-menu-size));
+    font-size: calc(1rem * var(--theme-menu-size));
+    background: var(--theme-menu-bg);
+  }
+
+  /* Деревянная доска */
+  [data-battlefield-choice="wood"] :is(.field-left, .field-right) {
+    --theme-panel-bg: #10172149;
+    --theme-panel-radius: 4px;
+    --theme-left-panel: var(--theme-panel-bg);
+  }
+
+  /* Тактический стол */
+  [data-battlefield-choice="metal"] :is(.field-left, .field-right) {
+    --theme-panel-bg: #0c141e40;
+    --theme-panel-radius: 4px;
+    --theme-left-panel: var(--theme-panel-bg);
+  }
+
+  /* К звёздам! */
+  [data-battlefield-choice="to-the-stars"] :is(.field-left, .field-right) {
+    --theme-panel-bg: rgb(179 38 30 / 0.62);
+    --theme-panel-inset: .6rem;
+    --theme-panel-radius: 4px;
+    --theme-left-panel: var(--theme-panel-bg);
+    --theme-portrait-size: 1.8;
+    --theme-menu-size: 1.6;
+    --theme-menu-bg: #b3261e;
+    min-width: 0;
+    border-color: rgb(255 159 143 / 0.38);
+  }
+
+  [data-battlefield-choice="to-the-stars"] .field-left {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--field-rail-pad);
+    backdrop-filter: blur(4px);
+  }
+
+  [data-battlefield-choice="to-the-stars"] .field-left > .field-settings {
+    place-self: start;
+  }
+
+  [data-battlefield-choice="to-the-stars"] .field-left > .field-settings:hover {
+    background: color-mix(in srgb, var(--theme-menu-bg), white 14%);
+  }
+
+  [data-battlefield-choice="to-the-stars"] .field-leader {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-battlefield-choice="to-the-stars"] .field-leader .leader-portrait {
+    max-width: 100%;
+  }
+
+  @supports not (backdrop-filter: blur(4px)) {
+    :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-right {
+      --theme-panel-bg: rgb(8 14 28 / 0.72);
+    }
+    [data-battlefield-choice="to-the-stars"] :is(.field-left, .field-right) {
+      --theme-panel-bg: rgb(179 38 30 / 0.72);
+    }
+  }
+}
