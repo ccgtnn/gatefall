@@ -17,6 +17,8 @@ test('faction filters expose accessible names and keep exactly one option presse
   for (const [index, [, label]] of choices.entries()) {
     assert.equal(buttons[index].getAttribute('aria-label'), label);
     assert.equal(buttons[index].title, label);
+    assert.equal(buttons[index].classList.contains('faction-filter'), true);
+    assert.equal(buttons[index].classList.contains('button'), false);
   }
   assert.equal(buttons.filter((button) => button.getAttribute('aria-pressed') === 'true').length, 1);
   assert.equal(buttons[0].getAttribute('aria-pressed'), 'true');
