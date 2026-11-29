@@ -15,10 +15,12 @@ export function factionFilters(choices, onChange) {
       onChange(id);
     }, 'button faction-filter');
     option.dataset.faction = id;
+    option.setAttribute('aria-label', label);
     option.setAttribute('aria-pressed', String(!id));
+    option.title = label;
     if (!id) active = option;
 
-    option.append(resourceIcon(id || 'all', true), element('span', null, label));
+    option.append(resourceIcon(id || 'all', true));
     group.append(option);
   }
   return group;
