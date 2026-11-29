@@ -80,7 +80,7 @@ export function pileAnchor(screen, side, pile) {
   }
   const stack = visibleRect(screen.querySelector(`.field-hand-stack[data-hand-side="${side}"]`));
   if (stack) return center(stack);
-  const count = visibleRect(screen.querySelector(side === 'bot' ? '.bot-hand-count' : '.field-corner .field-hand-count'));
+  const count = visibleRect(screen.querySelector(`.field-corner [data-hand-count="${side}"]`));
   if (count) return center(count);
   const half = visibleRect(screen.querySelector(`.side[data-side="${side}"]`));
   return half ? center(half) : null;

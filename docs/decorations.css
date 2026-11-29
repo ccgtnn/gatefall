@@ -192,40 +192,56 @@
     box-shadow: none;
   }
 
-  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .match-board {
-    --row-label-width: 9.5%;
-    /* The hand window starts below and ends above the center lanes. */
-    grid-template:
-      ". . . . ." 9.11%
-      "left center . . right" 1.53%
-      "left center . hand right" minmax(0, 1fr)
-      "left center . . right" 1.39%
-      ". . . . ." 8% /
-      12.31% minmax(0, 1fr) 1.86% 21% 8.81%;
-    gap: 0;
-    padding: 0;
-    background: #0b1220 var(--battlefield-art, url('./art/battlefield-bridge.webp')) center / 100% 100% no-repeat;
+  /* Мостик флагмана */
+  :where([data-battlefield-choice="bridge"]) .match-board {
+    --battlefield-art: url('./art/battlefield-bridge.webp');
   }
+  /* Сердце Поросли */
   :where([data-battlefield-choice="heart-of-growth"]) .match-board {
     --battlefield-art: url('./art/battlefield-heart-of-growth.webp');
   }
+  /* Зимний лес */
+  [data-battlefield-choice="new-year"] {
+    --pc-top: 9.11%; --pc-bottom: 8%; --pc-mid-gap: 2.85%;
+    --pc-left: 12.31%; --pc-gap: 1.86%; --pc-hand: 21%; --pc-right: 8.81%;
+  }
+  /* Ночной каток */
+  [data-battlefield-choice="ice-rink"] {
+    --pc-top: 9.11%; --pc-bottom: 8%; --pc-mid-gap: 2.85%;
+    --pc-left: 12.31%; --pc-gap: 1.86%; --pc-hand: 21%; --pc-right: 8.81%;
+  }
+
+  /* Fields sharing the bridge template inherit these defaults unless overridden above. */
+  :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .match-board {
+    /* The hand window starts below and ends above the center lanes. */
+    grid-template:
+      ". . . . ." var(--pc-top, 9.11%)
+      "left center . . right" var(--pc-hand-top, 1.53%)
+      "left center . hand right" minmax(0, 1fr)
+      "left center . . right" var(--pc-hand-bottom, 1.39%)
+      ". . . . ." var(--pc-bottom, 8%) /
+      var(--pc-left, 12.31%) minmax(0, 1fr) var(--pc-gap, 1.86%) var(--pc-hand, 21%) var(--pc-right, 8.81%);
+    gap: 0;
+    padding: 0;
+    background: #0b1220 var(--battlefield-art) center / 100% 100% no-repeat;
+  }
   :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center {
-    grid-template-rows: minmax(0, 580fr) minmax(0, 578fr);
-    row-gap: 2.85%;
+    grid-template-rows: var(--pc-sides, minmax(0, 580fr) minmax(0, 578fr));
+    row-gap: var(--pc-mid-gap, 2.85%);
   }
   :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="bot"] {
-    grid-template-rows: minmax(0, 275fr) minmax(0, 272fr);
-    row-gap: 5.69%;
+    grid-template-rows: var(--pc-bot-rows, minmax(0, 275fr) minmax(0, 272fr));
+    row-gap: var(--pc-bot-gap, 5.69%);
   }
   :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="human"] {
-    grid-template-rows: minmax(0, 271fr) minmax(0, 272fr);
-    row-gap: 6.06%;
+    grid-template-rows: var(--pc-human-rows, minmax(0, 271fr) minmax(0, 272fr));
+    row-gap: var(--pc-human-gap, 6.06%);
   }
   :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .side[data-side="human"]::before {
     content: none;
   }
   :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-center .board-row {
-    grid-template-columns: var(--row-label-width) minmax(0, 1fr);
+    grid-template-columns: var(--pc-row-label, 9.5%) minmax(0, 1fr);
     --lane-line: transparent;
     background: transparent;
     box-shadow: none;
@@ -236,7 +252,7 @@
     box-shadow: none;
   }
   :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-right {
-    padding: 0.35rem;
+    padding: var(--pc-right-pad, 0.35rem);
     border: 1px solid rgb(154 210 236 / 0.38);
     border-radius: 0.5rem;
     background: rgb(8 14 28 / 0.62);
@@ -244,7 +260,7 @@
   }
   :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-left {
     justify-items: center;
-    padding-inline: 28% 0;
+    padding: var(--pc-left-pad, var(--field-rail-pad) 0 var(--field-rail-pad) 28%);
   }
   @supports not (backdrop-filter: blur(4px)) {
     :where([data-battlefield-layout="template"], [data-battlefield-choice="bridge"], [data-battlefield-choice="heart-of-growth"]) .field-right {
@@ -254,13 +270,18 @@
 }
 
 @media (orientation: landscape) and (pointer: coarse) {
+  /* Зимний лес */
   [data-battlefield-mobile="new-year"] {
     --m-top: 6%; --m-bottom: 5.5%; --m-mid-gap: 3%;
     --m-left: 10.76%; --m-gap: 1.35%; --m-hand: 18.15%; --m-right: 11%;
+    --m-left-pad: 2px;
   }
+  /* Ночной каток */
   [data-battlefield-mobile="ice-rink"] {
     --m-top: 7.74%; --m-bottom: 5.94%; --m-mid-gap: 2.9%;
     --m-left: 12.45%; --m-gap: 1.69%; --m-hand: 18.56%; --m-right: 12.66%;
+    --m-left-pad: 2px;
+    --m-right-pad: 2px clamp(.35rem, 1vw, .75rem);
   }
   [data-battlefield-mobile] .match-board {
     grid-template:

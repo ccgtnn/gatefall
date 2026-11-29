@@ -24,6 +24,7 @@ globalThis.window = new EventTarget();
 const { createBattlefield } = await import('../../docs/ui/field.js');
 const { mulliganScreen } = await import('../../docs/ui/hand.js');
 const { createFieldChoices } = await import('../../docs/ui/field-choices.js');
+const { createFieldPanels } = await import('../../docs/ui/field-panels.js');
 
 const click = (node, detail = 1) => node.dispatchEvent(Object.assign(new Event('click'), { detail }));
 const namedButton = (root, name) => root.querySelectorAll('button').find(({ textContent }) => textContent === name);
@@ -37,6 +38,24 @@ function fixture(count = 3) {
   match.pending = { kind: 'deck-card', side: 'human', options: human.deck.map(({ id }) => id), prompt: 'Выбери карту' };
   return match;
 }
+
+test('the bot and player show the same hand count format next to their decks', () => {
+  const match = fixture();
+  match.players.bot.hand = match.players.bot.hand.slice(0, 8);
+  match.players.human.hand = match.players.human.hand.slice(0, 7);
+  const { deckCorner, handSummary, scoreView } = createFieldPanels({});
+  for (const [side, count, label] of [['bot', '8/10', 'Бот'], ['human', '7/10', 'Ты']]) {
+    const corner = deckCorner(match, side);
+    const handCount = corner.querySelector('.field-hand-count');
+    assert.equal(handCount.textContent, count);
+    assert.equal(handCount.dataset.handCount, side);
+    assert.equal(corner.querySelector('.field-pile').dataset.pileSide, side);
+    assert.equal(handSummary(match.players[side], side).querySelector('.field-hand-count').textContent, count);
+    const score = scoreView(match, side);
+    assert.equal(score.getAttribute('aria-label'), label);
+    assert.equal(score.querySelector('.field-hand-count'), null);
+  }
+});
 
 test('choice overlay sits above the board, labels its cards and enters once per pending', () => {
   const match = fixture();

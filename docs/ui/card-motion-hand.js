@@ -88,7 +88,7 @@ export async function presentHandEvent(screen, event, commit, render, base) {
 
   const player = state.players[side];
   const faction = player.factionId;
-  const counter = opponent ? [...screen.querySelectorAll('.bot-hand-count, .field-hand-stack[data-hand-side="bot"]')]
+  const counter = opponent ? [...screen.querySelectorAll('.field-corner [data-hand-count="bot"], .field-hand-stack[data-hand-side="bot"]')]
     .find((node) => node.isConnected && visibleRect(node)) : null;
   const counterEntry = counter ? { rect: visibleRect(counter) } : null;
   const current = opponent ? null : handRects(screen);
